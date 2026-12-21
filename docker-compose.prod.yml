@@ -1,0 +1,29 @@
+name: notes-prod
+
+# Production image (Next standalone). The database is Neon, configured in `.env.production`,
+# which the OWNER creates from `.env.production.example`. Agents never create, read or run this
+# with real secrets.
+#
+#   docker compose -f docker-compose.prod.yml up -d --build
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    image: notes-app
+    init: true
+    restart: unless-stopped
+    env_file:
+      - path: .env.production
+        required: true
+    environment:
+      NODE_ENV: production
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s

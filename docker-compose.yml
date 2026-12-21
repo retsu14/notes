@@ -1,0 +1,64 @@
+name: notes-dev
+
+# Development stack. `db` is the local Postgres (dev + tests); Neon is the deployed database and
+# agents never connect to it. Production: see docker-compose.prod.yml.
+#
+#   npm run db:up                         -> database only (run `npm run dev` on the host)
+#   docker compose --profile app up -d    -> database + the Next dev server in a container
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: notes
+      POSTGRES_PASSWORD: notes
+      POSTGRES_DB: notes
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - notes_pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notes -d notes"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    image: notes-app-dev
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env.development
+        required: false
+    environment:
+      NODE_ENV: development
+      # Inside the compose network the database is `db:5432`, not localhost:5433.
+      DATABASE_URL: postgres://notes:notes@db:5432/notes
+      BETTER_AUTH_URL: http://localhost:${APP_PORT:-3000}
+      WATCHPACK_POLLING: ${WATCHPACK_POLLING:-true}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - ./:/app
+      - app-node-modules:/app/node_modules
+      - app-next-cache:/app/.next
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  notes_pgdata:
+  app-node-modules:
+  app-next-cache:
