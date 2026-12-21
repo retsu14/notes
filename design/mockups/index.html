@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes Docs: pick a design</title>
+<meta name="claude:search" content="A gallery of six clickable design mockups for a documentation website with a built-in editor. Each card previews a style (reference, editorial, workspace, hub, terminal, handbook) and links to its home, article and editor views. A compare mode shows two styles side by side. Also called a design picker or docs site mockup gallery.">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f6f4;--fg:#1c1c1a;--mut:#63635e;--line:#d9d9d3;--card:#fff;--acc:#2447c4}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ececE6;--mut:#a3a39b;--line:#34342f;--card:#1f1f1c;--acc:#8fa8ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{max-width:1100px;margin:0 auto;padding:40px 24px 8px}
+h1{font-size:28px;margin:0 0 8px;letter-spacing:-.01em}
+p.lead{margin:0;color:var(--mut);max-width:62ch}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 64px}
+.tools{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 24px}
+button,a.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:6px;cursor:pointer;text-decoration:none}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.list{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+article{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}
+article h2{margin:0;font-size:18px}
+article .k{color:var(--mut);font-size:14px;margin:0}
+article iframe{width:100%;height:190px;border:1px solid var(--line);border-radius:6px;background:#fff;pointer-events:none}
+article .row{display:flex;gap:8px;margin-top:auto}
+#compare{display:none;gap:12px;grid-template-columns:1fr 1fr;margin-top:8px}
+#compare.on{display:grid}
+#compare label{display:block;font-size:14px;color:var(--mut)}
+#compare select{font:inherit;padding:6px;width:100%;margin-bottom:6px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+#compare iframe{width:100%;height:70vh;border:1px solid var(--line);border-radius:6px;background:#fff}
+@media (max-width:700px){#compare{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Notes Docs: pick a design</h1>
+  <p class="lead">Six directions, same content. Each one has three views: Home, Article and Studio (the CMS editor). Open one, press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search, and use the toggle for dark mode. Tell me the letter you like, or mix ("A layout with D's home page").</p>
+</header>
+<main>
+  <div class="tools">
+    <button id="cmpBtn" aria-pressed="false">Compare two side by side</button>
+  </div>
+  <section id="compare" aria-label="Side by side comparison">
+    <div><label for="selL">Left</label><select id="selL"></select><iframe id="fL" title="Left mockup"></iframe></div>
+    <div><label for="selR">Right</label><select id="selR"></select><iframe id="fR" title="Right mockup"></iframe></div>
+  </section>
+  <div class="list" id="list"></div>
+</main>
+<script>
+const M=[
+ ["a-reference","A. Reference","Like Stripe docs","Three columns with a sticky code panel. Dense and precise.","API, architecture, runbooks"],
+ ["b-editorial","B. Editorial","Like Vercel and Linear","One calm, large-type reading column. Lots of space.","Guides people read end to end"],
+ ["c-workspace","C. Workspace","Like Notion and GitBook","Icon page tree, cover, comments, edit in place, change requests.","Non-developers who write"],
+ ["d-hub","D. Hub","Like Mintlify","Top tabs, big search landing, copy-as-Markdown actions, analytics.","First impression, product feel"],
+ ["e-terminal","E. Terminal","Like dev-tool sites","Dark first, command bar, keyboard shortcuts, editor-style Studio.","Developer audience"],
+ ["f-handbook","F. Handbook","Like Read the Docs","Numbered chapters, serif text, version switcher, print-ready.","Long formal docs with versions"]
+];
+const list=document.getElementById('list');
+M.forEach(([d,n,b,l,f])=>{
+  const a=document.createElement('article');
+  a.innerHTML='<h2></h2><p class="k"></p><iframe loading="lazy" tabindex="-1" aria-hidden="true"></iframe><p></p><p class="k"></p><div class="row"></div>';
+  a.querySelector('h2').textContent=n;
+  const ps=a.querySelectorAll('p');ps[0].textContent=b;ps[1].textContent=l;ps[2].textContent='Best for: '+f;
+  a.querySelector('iframe').src=d+'/index.html#home';
+  const row=a.querySelector('.row');
+  [['Home','#home'],['Article','#article'],['Studio','#studio']].forEach(([t,h])=>{
+    const x=document.createElement('a');x.className='btn';x.href=d+'/index.html'+h;x.textContent=t;x.target='_blank';x.rel='noopener';row.appendChild(x);
+  });
+  list.appendChild(a);
+});
+const sels=[document.getElementById('selL'),document.getElementById('selR')];
+sels.forEach((s,i)=>{M.forEach(([d,n])=>s.add(new Option(n,d)));s.selectedIndex=i*3;});
+function upd(){document.getElementById('fL').src=sels[0].value+'/index.html#article';document.getElementById('fR').src=sels[1].value+'/index.html#article';}
+sels.forEach(s=>s.addEventListener('change',upd));
+const cb=document.getElementById('cmpBtn'),cp=document.getElementById('compare');
+cb.addEventListener('click',()=>{const on=cp.classList.toggle('on');cb.setAttribute('aria-pressed',on);if(on)upd();});
+</script>
+</body>
+</html>

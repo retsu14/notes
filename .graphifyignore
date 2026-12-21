@@ -1,3 +1,5 @@
 # Vendored agent skills: not project code. Mapping them would swamp the graph.
 .agents/
 skills-lock.json
+# Throwaway HTML design mockups.
+design/

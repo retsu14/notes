@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { authClient } from "./auth-client";
 
 /** Shows children when signed in, otherwise a bare sign-in / sign-up form. */
-export function AuthGate({ children }: { children: ReactNode }) {
+export function AuthGate({ children, ownerOnly = false }: { children: ReactNode; ownerOnly?: boolean }) {
   const { data: session, isPending } = authClient.useSession();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +41,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   return (
     <form action={submit} className="flex max-w-sm flex-col gap-2">
-      <h2 className="font-medium">{mode === "signup" ? "Create account" : "Sign in"}</h2>
+      <h2 className="font-medium">{mode === "signup" ? (ownerOnly ? "Create the owner account" : "Create account") : "Sign in"}</h2>
       <input name="email" type="email" required aria-label="Email" placeholder="Email"
         className="rounded border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900" />
       <input name="password" type="password" required minLength={8} aria-label="Password" placeholder="Password (8+ characters)"
@@ -52,7 +52,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       </button>
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <button type="button" className="self-start text-sm underline" onClick={() => setMode(mode === "signup" ? "signin" : "signup")}>
-        {mode === "signup" ? "Have an account? Sign in" : "New here? Create an account"}
+        {mode === "signup" ? "Have an account? Sign in" : ownerOnly ? "First time on a new install? Create the owner account" : "New here? Create an account"}
       </button>
     </form>
   );

@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes Docs - Mockup E: Terminal</title>
+<style>
+/* Design plan: deep blue-slate, cyan = action/focus, amber = status/warning. Mono chrome, sans prose, 3px corners, tight density. */
+:root{--mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--r:3px}
+[data-theme=dark]{--bg:#111729;--bg2:#161e35;--bg3:#1d2745;--line:#2b3759;--tx:#d3daf0;--mut:#98a3c6;--acc:#6fd6e8;--acc-t:#0d1424;--amb:#f0b866;--ok:#7fd9a0;--bad:#f08a8a;--addbg:#14301f;--delbg:#3a1a22;--code:#0d1324}
+[data-theme=light]{--bg:#eef1f8;--bg2:#e4e9f4;--bg3:#d8dfee;--line:#b9c3dc;--tx:#1b2440;--mut:#4a5679;--acc:#085f75;--acc-t:#fff;--amb:#845300;--ok:#176a3a;--bad:#a1262f;--addbg:#d3efdc;--delbg:#f6d6da;--code:#f7f9fd}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 var(--sans);overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mono{font-family:var(--mono)}
+kbd{font:11px/1 var(--mono);padding:2px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--r);background:var(--bg3);color:var(--mut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* top bar */
+.top{position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;height:46px;padding:0 10px;background:var(--bg2);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13px}
+.logo{font-weight:700;color:var(--acc);white-space:nowrap;text-decoration:none}
+.cmdbar{flex:1;max-width:560px;display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);color:var(--mut);text-align:left;overflow:hidden;white-space:nowrap}
+.cmdbar span{overflow:hidden;text-overflow:ellipsis;flex:1}
+.cmdbar:hover{border-color:var(--acc)}
+.tabs{display:flex;gap:2px;margin-left:auto}
+.tab{background:none;border:1px solid transparent;border-radius:var(--r);padding:4px 8px;color:var(--mut);font:13px var(--mono);text-decoration:none}
+.tab[aria-current=page]{color:var(--acc);border-color:var(--line);background:var(--bg)}
+.ib{background:none;border:1px solid var(--line);border-radius:var(--r);height:30px;min-width:30px;padding:0 8px;color:var(--tx);font:13px var(--mono)}
+.ib:hover{border-color:var(--acc)}
+#menuBtn{display:none}
+/* shell */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 46px - 26px)}
+body[data-view=studio] .shell{grid-template-columns:minmax(0,1fr)}
+body[data-view=studio] #side{display:none}
+#side{border-right:1px solid var(--line);background:var(--bg);padding:10px 8px 50px;position:sticky;top:46px;height:calc(100vh - 46px - 26px);overflow:auto;font-family:var(--mono);font-size:13px}
+.ng{margin:10px 0 2px;color:var(--mut);padding:0 6px}
+.ni{display:block;width:100%;text-align:left;background:none;border:0;border-left:2px solid transparent;padding:3px 8px 3px 14px;color:var(--tx);text-decoration:none;border-radius:0 var(--r) var(--r) 0}
+.ni:hover{background:var(--bg2)}
+.ni[aria-current=true]{border-left-color:var(--acc);background:var(--bg3);color:var(--acc)}
+main{padding:22px 26px 60px;min-width:0}
+.view{display:none}.view.on{display:block}
+/* status line */
+.status{position:fixed;left:0;right:0;bottom:0;height:26px;z-index:30;display:flex;gap:14px;align-items:center;padding:0 10px;background:var(--acc);color:var(--acc-t);font:12px var(--mono);white-space:nowrap;overflow:hidden}
+.status b{background:var(--acc-t);color:var(--acc);padding:1px 8px;border-radius:var(--r)}
+.status .sp{margin-left:auto}
+.badge{position:fixed;right:8px;bottom:34px;z-index:40;background:var(--bg3);border:1px solid var(--amb);color:var(--amb);font:12px var(--mono);padding:3px 8px;border-radius:var(--r);display:flex;gap:8px}
+.badge a{color:var(--tx)}
+/* home */
+.term{max-width:860px}
+.prompt{font-family:var(--mono);color:var(--mut);font-size:13px;margin:0 0 4px}
+.prompt i{color:var(--ok);font-style:normal}
+h1.hero{font:700 clamp(30px,6vw,52px)/1.1 var(--mono);margin:6px 0 8px;letter-spacing:-.03em}
+.tag{font-size:18px;color:var(--mut);margin:0 0 26px;max-width:52ch}
+.cmds{list-style:none;margin:0 0 28px;padding:0;border:1px solid var(--line);border-radius:var(--r)}
+.cmds li+li{border-top:1px solid var(--line)}
+.cmd{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:baseline;width:100%;text-align:left;background:none;border:0;padding:9px 12px;font:14px var(--mono);text-decoration:none;color:var(--tx)}
+.cmd .n{color:var(--acc)}.cmd .d{color:var(--mut);font-family:var(--sans)}
+.cmd:hover,.cmd:focus-visible{background:var(--bg3)}
+h2.sec{font:700 15px var(--mono);margin:0 0 8px;color:var(--amb)}
+.log{list-style:none;padding:0;margin:0 0 20px;font:13px/1.9 var(--mono)}
+.log .h{color:var(--amb);margin-right:10px}.log time{color:var(--mut);margin-right:10px}
+.hint{font-size:13px;color:var(--mut)}
+/* article */
+.art{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:40px;max-width:1000px}
+article{min-width:0;max-width:72ch}
+.crumbs{font:12px var(--mono);color:var(--mut)}
+article h1{font:700 clamp(24px,4vw,34px)/1.2 var(--mono);margin:8px 0 10px;letter-spacing:-.02em}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font:12px var(--mono);color:var(--mut);margin-bottom:18px}
+.chip{display:inline-block;padding:1px 8px;border:1px solid var(--line);border-radius:var(--r);font:12px var(--mono)}
+.chip.pub{color:var(--ok);border-color:var(--ok)}.chip.rev{color:var(--amb);border-color:var(--amb)}.chip.dra{color:var(--mut)}
+.lead{font-size:17px;color:var(--tx)}
+article h2{font:700 20px var(--mono);margin:34px 0 6px}
+article h2 a{color:var(--mut);text-decoration:none;margin-right:6px}
+article p{margin:8px 0}
+.call{border:1px solid var(--line);border-left:3px solid var(--acc);background:var(--bg2);padding:8px 12px;border-radius:var(--r);margin:14px 0}
+.call.w{border-left-color:var(--amb)}
+.call strong{font-family:var(--mono);color:var(--acc)}.call.w strong{color:var(--amb)}
+code{font:.88em var(--mono);background:var(--bg3);padding:1px 5px;border-radius:var(--r)}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:var(--bg2);font-family:var(--mono);font-weight:600}
+.codebox{border:1px solid var(--line);border-radius:var(--r);background:var(--code);margin:14px 0;overflow:hidden}
+.codebar{display:flex;align-items:center;border-bottom:1px solid var(--line);background:var(--bg2)}
+.codebar [role=tab]{background:none;border:0;border-right:1px solid var(--line);padding:5px 12px;font:12px var(--mono);color:var(--mut)}
+.codebar [role=tab][aria-selected=true]{color:var(--acc);background:var(--code)}
+.codebar .copy{margin-left:auto;border:0;border-left:1px solid var(--line);background:none;padding:5px 12px;font:12px var(--mono);color:var(--tx)}
+pre{margin:0;padding:12px;overflow-x:auto;font:13px/1.6 var(--mono);tab-size:2}
+.cm{color:var(--mut)}.k{color:var(--amb)}.s{color:var(--ok)}
+.fb{margin:34px 0 18px;padding:12px;border:1px dashed var(--line);border-radius:var(--r);display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:13px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;font:13px var(--mono)}
+.pn a{border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;text-decoration:none;color:var(--tx);display:block}
+.pn a:hover{border-color:var(--acc)}.pn small{display:block;color:var(--mut)}
+.pn a:last-child{text-align:right}
+.toc{position:sticky;top:64px;align-self:start;font:12px var(--mono);border-left:1px solid var(--line);padding-left:12px}
+.toc b{display:block;margin-bottom:6px;color:var(--mut);font-weight:400}
+.toc a{display:block;padding:3px 0;color:var(--mut);text-decoration:none}
+.toc a.on{color:var(--acc)}.toc a.on::before{content:"> "}
+/* studio */
+.stu-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line);font:13px var(--mono)}
+.stu-top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg2);border-radius:var(--r);padding:4px 12px;font:13px var(--mono)}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:var(--acc-t);border-color:var(--acc);font-weight:700}
+.role{color:var(--amb);border:1px solid var(--amb);padding:1px 8px;border-radius:var(--r)}
+.menuwrap{position:relative}
+.menu{position:absolute;z-index:20;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);min-width:150px;padding:3px;margin-top:3px;box-shadow:0 6px 18px #0006}
+.menu[hidden]{display:none}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:4px 8px;font:13px var(--mono);border-radius:var(--r)}
+.menu button:hover,.menu button.sel{background:var(--bg3);color:var(--acc)}
+.review{margin:10px 0;padding:6px 10px;border:1px solid var(--amb);border-radius:var(--r);font:12px var(--mono);color:var(--amb);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stu{display:grid;grid-template-columns:230px minmax(0,1fr) 270px;gap:14px;align-items:start}
+.pane{border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);min-width:0}
+.pane>h3{margin:0;padding:6px 10px;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--mut);font-weight:400}
+.tree{list-style:none;margin:0;padding:6px;font:13px var(--mono)}
+.tree .g{color:var(--mut);padding:6px 4px 2px}
+.tree li.f{display:flex;gap:6px;align-items:center;padding:3px 4px;border-radius:var(--r);cursor:pointer}
+.tree li.f:hover{background:var(--bg3)}.tree li.f.on{background:var(--bg3);color:var(--acc)}
+.tree .dh{color:var(--mut);cursor:grab;letter-spacing:-2px}
+.tree .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree .chip{font-size:11px;padding:0 5px}
+.edwrap{position:relative}
+.ed{counter-reset:ln;padding:10px 12px 40px 0;min-height:420px;outline:none}
+.ed>*{position:relative;margin:0;padding:3px 10px 3px 70px}
+.ed>*::before{counter-increment:ln;content:counter(ln);position:absolute;left:0;width:34px;text-align:right;color:var(--mut);font:12px/1.9 var(--mono);user-select:none}
+.ed>*::after{content:"\22EE\22EE  +";position:absolute;left:38px;top:3px;color:var(--mut);font:11px/1.9 var(--mono);opacity:.0;letter-spacing:-2px;user-select:none}
+.ed>*:hover::after,.ed>*:focus::after{opacity:1}
+.ed:focus-within{box-shadow:inset 2px 0 0 var(--acc)}
+.ed h1{font:700 24px/1.4 var(--mono)}.ed h2{font:700 18px/1.5 var(--mono)}
+.ed .call{margin:4px 0 4px 70px;padding:6px 10px}
+.ed pre{margin:4px 0 4px 70px;padding:8px 10px;background:var(--code);border:1px solid var(--line);border-radius:var(--r)}
+.ed hr{border:0;border-top:1px solid var(--line);margin:8px 0 8px 70px;padding:0}
+.ed table{width:calc(100% - 80px);margin-left:70px}
+.bubble{display:inline-block;margin-left:8px;background:var(--amb);color:#1a1200;border-radius:var(--r);padding:0 6px;font:11px var(--mono);cursor:pointer;user-select:none}
+.tb{display:flex;gap:4px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.tb button{width:28px;height:26px;background:none;border:1px solid var(--line);border-radius:var(--r);font:13px var(--mono)}
+.tb button:hover{border-color:var(--acc)}
+.slash{position:fixed;z-index:50;width:220px;background:var(--bg2);border:1px solid var(--acc);border-radius:var(--r);padding:3px;font:13px var(--mono);box-shadow:0 8px 24px #0007}
+.slash[hidden]{display:none}
+.slash div{padding:4px 8px;border-radius:var(--r);cursor:pointer;display:flex;justify-content:space-between}
+.slash div.sel{background:var(--acc);color:var(--acc-t)}
+.ptabs{display:flex;border-bottom:1px solid var(--line)}
+.ptabs [role=tab]{flex:1;background:none;border:0;padding:6px;font:12px var(--mono);color:var(--mut);border-right:1px solid var(--line)}
+.ptabs [role=tab][aria-selected=true]{color:var(--acc);background:var(--bg3)}
+.pp{padding:10px;font-size:13px}
+.pp label{display:block;margin:8px 0 2px;font:12px var(--mono);color:var(--mut)}
+.pp input,.pp select,.pp textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:4px 8px;font:13px var(--mono)}
+.cnt{font:11px var(--mono);color:var(--mut);text-align:right}
+.rl{list-style:none;margin:0;padding:0;font:13px var(--mono)}
+.rl li{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rl .v{color:var(--acc)}.rl .m{color:var(--mut);font-size:12px}
+.drawer{position:fixed;top:46px;right:0;bottom:26px;width:min(620px,100%);z-index:45;background:var(--bg);border-left:1px solid var(--acc);padding:12px;overflow:auto;transform:translateX(0);transition:transform .18s}
+.drawer[hidden]{display:block;transform:translateX(105%);visibility:hidden}
+.drawer h3{margin:0 0 8px;font:700 14px var(--mono);display:flex;justify-content:space-between;align-items:center}
+.diff{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--r);font:13px/1.6 var(--mono);margin-top:12px}
+.diff div{padding:6px 10px;min-width:0;overflow-wrap:anywhere}
+.diff .hd{background:var(--bg2);color:var(--mut);font-size:12px}
+.diff .del{background:var(--delbg);color:var(--bad)}.diff .add{background:var(--addbg);color:var(--ok)}
+.diff .ctx{color:var(--mut)}
+/* palette */
+.pal{position:fixed;inset:0;z-index:60;background:#0008;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+.pal[hidden]{display:none}
+.pbox{width:min(600px,94vw);background:var(--bg2);border:1px solid var(--acc);border-radius:var(--r);overflow:hidden;font-family:var(--mono)}
+.pin{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.pin span{color:var(--acc)}
+.pin input{flex:1;background:none;border:0;outline:0;font:15px var(--mono);min-width:0}
+.pin button{background:none;border:1px solid var(--line);border-radius:var(--r);color:var(--mut);font:11px var(--mono);padding:2px 6px}
+.pl{list-style:none;margin:0;padding:4px;max-height:50vh;overflow:auto}
+.pl li{display:flex;gap:10px;padding:6px 8px;border-radius:var(--r);cursor:pointer;font-size:13px}
+.pl li .sec2{margin-left:auto;color:var(--mut)}
+.pl li[aria-selected=true]{background:var(--acc);color:var(--acc-t)}
+.pl li[aria-selected=true] .sec2{color:var(--acc-t)}
+.pf{display:flex;gap:12px;padding:6px 12px;border-top:1px solid var(--line);font-size:11px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:70;background:var(--ok);color:#06210f;font:700 13px var(--mono);padding:6px 16px;border-radius:var(--r)}
+[data-theme=light] .toast{color:#fff}
+.toast[hidden]{display:none}
+.scrim{display:none}
+@media (max-width:1000px){.stu{grid-template-columns:200px minmax(0,1fr)}.stu .right{grid-column:1/-1}.art{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
+@media (max-width:760px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ #menuBtn{display:inline-block}
+ #side{position:fixed;left:0;top:46px;bottom:26px;height:auto;width:260px;z-index:55;transform:translateX(-105%);visibility:hidden;transition:transform .16s}
+ body.nav #side{transform:none;visibility:visible}
+ body.nav .scrim{display:block;position:fixed;inset:46px 0 26px;background:#0007;z-index:50}
+ body[data-view=studio] #side{display:block}
+ main{padding:14px 12px 60px}
+ .tabs .tab{padding:4px 5px}.cmdbar kbd{display:none}.logo{display:none}
+ .cmd{grid-template-columns:1fr}
+ .stu{grid-template-columns:minmax(0,1fr)}
+ .status .opt{display:none}
+ .badge{bottom:32px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-view="home">
+<header class="top" role="banner">
+ <button class="ib" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">=</button>
+ <a class="logo" href="#home">notes:docs</a>
+ <button class="cmdbar" id="openPal" aria-label="Open command palette"><span>Search or run a command, press /</span><kbd>/</kbd><kbd>Ctrl K</kbd></button>
+ <nav class="tabs" aria-label="Views">
+  <a class="tab" href="#home" data-tab="home">home</a>
+  <a class="tab" href="#article" data-tab="article">article</a>
+  <a class="tab" href="#studio" data-tab="studio">studio</a>
+ </nav>
+ <button class="ib" id="themeBtn" aria-label="Toggle light or dark theme">theme</button>
+</header>
+<div class="shell">
+ <nav id="side" aria-label="Documentation pages"></nav>
+ <main id="main">
+  <!-- HOME -->
+  <section class="view on" id="v-home" aria-labelledby="hh">
+   <div class="term">
+    <p class="prompt"><i>user@notes</i>:~$ docs --help</p>
+    <h1 class="hero" id="hh">Notes Docs</h1>
+    <p class="tag">How this project is built, and how to change it safely.</p>
+    <p class="prompt"><i>user@notes</i>:~$ ls sections <span class="hint">(<kbd>j</kbd> <kbd>k</kbd> to move, <kbd>Enter</kbd> to open)</span></p>
+    <ul class="cmds" id="cmdList">
+     <li><a class="cmd" data-j href="#article"><span class="n">get-started</span><span class="d">Run it, understand the layout in 10 minutes</span><kbd>g h</kbd></a></li>
+     <li><a class="cmd" data-j href="#article"><span class="n">architecture</span><span class="d">Layers, contexts, errors</span><kbd>g a</kbd></a></li>
+     <li><a class="cmd" data-j href="#article"><span class="n">guides</span><span class="d">Add a module or endpoint</span><kbd>enter</kbd></a></li>
+     <li><a class="cmd" data-j href="#article"><span class="n">operations</span><span class="d">Runbooks and rollback</span><kbd>enter</kbd></a></li>
+     <li><a class="cmd" data-j href="#article"><span class="n">changelog</span><span class="d">What changed, newest first</span><kbd>enter</kbd></a></li>
+     <li><a class="cmd" data-j href="#studio"><span class="n">studio</span><span class="d">Edit pages (staff only)</span><kbd>g s</kbd></a></li>
+    </ul>
+    <h2 class="sec">git log --docs</h2>
+    <ul class="log">
+     <li><span class="h">a41c9e0</span><time>2026-12-21</time>Docker setup for dev and production</li>
+     <li><span class="h">7d02b3f</span><time>2026-12-21</time>Knowledge graph added</li>
+     <li><span class="h">19ee6a4</span><time>2026-12-21</time>Architecture skeleton</li>
+    </ul>
+    <p class="prompt"><i>user@notes</i>:~$ <span class="hint">Shortcuts: <kbd>/</kbd> search, <kbd>g</kbd> then <kbd>h</kbd> <kbd>a</kbd> <kbd>s</kbd> to switch view.</span></p>
+   </div>
+  </section>
+  <!-- ARTICLE -->
+  <section class="view" id="v-article" aria-labelledby="ah">
+   <div class="art">
+    <article id="article">
+     <div class="crumbs">Architecture / Layers and the dependency rule</div>
+     <h1 id="ah">Layers and the dependency rule</h1>
+     <div class="meta"><span>Last updated 2026-12-21 by Maya Ortiz</span><span>4 min read</span><span class="chip pub">Published</span><span>v1.3</span></div>
+     <p class="lead">The code is split into four layers. Dependencies point inward only, so the domain never knows about Next.js, the database or the web.</p>
+     <h2 id="s1"><a href="#s1" aria-label="Link to section">#</a>The four layers</h2>
+     <p><strong>Domain:</strong> entities, value objects, domain events. Pure TypeScript. <strong>Application:</strong> use cases and ports (interfaces). <strong>Infrastructure:</strong> Drizzle repositories, Better Auth. <strong>Presentation:</strong> controllers, Zod schemas, React UI.</p>
+     <h2 id="s2"><a href="#s2" aria-label="Link to section">#</a>The dependency rule</h2>
+     <div class="call"><strong>Note.</strong> ESLint fails the build when an inner layer imports an outer one. Run <code>npm run lint</code> to see it.</div>
+     <div class="tbl"><table><thead><tr><th>Layer</th><th>May import</th><th>Must never import</th></tr></thead><tbody>
+      <tr><td>Domain</td><td>nothing</td><td>Next, React, Drizzle, Zod</td></tr>
+      <tr><td>Application</td><td>domain</td><td>Drizzle, Next</td></tr>
+      <tr><td>Infrastructure</td><td>domain, application</td><td>presentation</td></tr>
+      <tr><td>Presentation</td><td>domain, application</td><td>infrastructure</td></tr></tbody></table></div>
+     <h2 id="s3"><a href="#s3" aria-label="Link to section">#</a>A request, end to end</h2>
+     <div class="codebox">
+      <div class="codebar"><div role="tablist" aria-label="Code language" style="display:flex" id="ctabs">
+       <button role="tab" id="t-ts" aria-selected="true" aria-controls="c-ts">TypeScript</button>
+       <button role="tab" id="t-sh" aria-selected="false" aria-controls="c-sh" tabindex="-1">curl</button></div>
+       <button class="copy" id="copyBtn" aria-label="Copy code">Copy</button></div>
+<pre id="c-ts" role="tabpanel" aria-labelledby="t-ts" tabindex="0"><span class="cm">// src/app/api/v1/notes/route.ts</span>
+<span class="k">export const</span> POST = handle(notesController.create);
+<span class="cm">// controller -> Zod parse -> CreateNote use case -> Note aggregate -> DTO</span></pre>
+<pre id="c-sh" role="tabpanel" aria-labelledby="t-sh" tabindex="0" hidden>curl -X POST localhost:3000/api/v1/notes \
+  -H "content-type: application/json" \
+  -d '{"title":"Hello","body":"First note"}'
+<span class="cm"># 201 {"id":"...","title":"Hello"}</span></pre>
+     </div>
+     <div class="call w"><strong>Warning.</strong> Routes stay thin. Business rules live in the domain, never in <code>route.ts</code>.</div>
+     <h2 id="s4"><a href="#s4" aria-label="Link to section">#</a>Where to go next</h2>
+     <p>Read <a href="#article" data-go="Bounded contexts">Bounded contexts</a>, then <a href="#article" data-go="Add a module">Add a module</a>.</p>
+     <div class="fb" id="fb"><span>Was this helpful?</span><button class="btn" data-v="yes">Yes</button><button class="btn" data-v="no">No</button><span id="fbMsg" role="status"></span></div>
+     <div class="pn"><a href="#article" data-go="Overview"><small>prev</small>Overview</a><a href="#article" data-go="Bounded contexts"><small>next</small>Bounded contexts</a></div>
+    </article>
+    <aside class="toc" aria-label="On this page"><b>On this page</b>
+     <a href="#s1">The four layers</a><a href="#s2">The dependency rule</a><a href="#s3">A request, end to end</a><a href="#s4">Where to go next</a></aside>
+   </div>
+  </section>
+  <!-- STUDIO -->
+  <section class="view" id="v-studio" aria-label="Studio">
+   <div class="stu-top">
+    <span class="mono" style="color:var(--mut)">studio / architecture / layers</span>
+    <span class="sp">
+     <span id="saved" class="mono" style="color:var(--mut)">Saved just now</span>
+     <span class="menuwrap"><button class="btn" id="stBtn" aria-haspopup="true" aria-expanded="false">status: <span id="stVal">Published</span></button>
+      <div class="menu" id="stMenu" hidden><button data-s="Draft">Draft</button><button data-s="In review">In review</button><button data-s="Published">Published</button></div></span>
+     <button class="btn" id="revBtn">Revisions</button>
+     <button class="btn" id="prevBtn">Preview</button>
+     <button class="btn pri" id="pubBtn">Publish</button>
+     <span class="role" title="Your role">Editor</span>
+    </span>
+   </div>
+   <div class="review" role="note">Review: Ana Reyes requested changes on 1 block. <span>See line 8.</span></div>
+   <div class="stu">
+    <div class="pane"><h3>pages/</h3><ul class="tree" id="tree" aria-label="Page tree"></ul></div>
+    <div class="pane">
+     <div class="tb" role="toolbar" aria-label="Formatting"><button aria-label="Bold"><b>B</b></button><button aria-label="Italic"><i>I</i></button><button aria-label="Code">&lt;&gt;</button><button aria-label="Link">lnk</button><span style="margin-left:auto;font:12px var(--mono);color:var(--mut)">type <kbd>/</kbd> for blocks</span></div>
+     <div class="edwrap">
+      <div class="ed" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Page editor" spellcheck="false">
+       <h1>Layers and the dependency rule</h1>
+       <p>The code is split into four layers. Dependencies point inward only, so the domain never knows about Next.js, the database or the web.</p>
+       <h2>The four layers</h2>
+       <p>Domain: entities, value objects, domain events. Pure TypeScript.</p>
+       <p>Application: use cases and ports (interfaces).</p>
+       <p>Infrastructure: Drizzle repositories, Better Auth.</p>
+       <p>Presentation: controllers, Zod schemas, React UI. <span class="bubble" contenteditable="false" title="Ana Reyes: Mention Zod only lives here.">1 comment</span></p>
+       <h2>The dependency rule</h2>
+       <div class="call"><strong>Note.</strong> ESLint fails the build when an inner layer imports an outer one.</div>
+       <p>Type here, then press / to open the block menu.</p>
+      </div>
+     </div>
+    </div>
+    <div class="pane right">
+     <div class="ptabs" role="tablist" aria-label="Page settings">
+      <button role="tab" aria-selected="true" data-p="pg">Page</button><button role="tab" aria-selected="false" data-p="seo">SEO</button><button role="tab" aria-selected="false" data-p="rv">Revisions</button></div>
+     <div class="pp" id="pp-pg" role="tabpanel">
+      <label for="slug">slug</label><input id="slug" value="architecture/layers">
+      <label for="par">parent</label><select id="par"><option>Architecture</option><option>Guides</option><option>Operations</option></select>
+      <label for="ico">icon</label><input id="ico" value="layers">
+      <label for="stSel">status</label><select id="stSel"><option>Draft</option><option>In review</option><option selected>Published</option></select>
+     </div>
+     <div class="pp" id="pp-seo" role="tabpanel" hidden>
+      <label for="seoT">title</label><input id="seoT" value="Layers and the dependency rule | Notes Docs">
+      <label for="seoD">description</label><textarea id="seoD" rows="4" maxlength="160">Four layers, one rule: dependencies point inward. How the domain stays free of Next.js and the database.</textarea>
+      <div class="cnt"><span id="cc">0</span>/160</div>
+      <label for="seoI">social image</label><input id="seoI" value="og-layers.png">
+     </div>
+     <div class="pp" id="pp-rv" role="tabpanel" hidden>
+      <ul class="rl" id="rl1"></ul><button class="btn" id="revBtn2" style="margin-top:8px">Open diff</button>
+     </div>
+    </div>
+   </div>
+  </section>
+ </main>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" hidden aria-label="Revisions">
+ <h3>Revisions <button class="btn" id="closeRev" aria-label="Close revisions">Close</button></h3>
+ <ul class="rl" id="rl2"></ul>
+ <div class="diff" aria-label="Diff between v1.2 and v1.3">
+  <div class="hd">v1.2 Jonas Weber</div><div class="hd">v1.3 Maya Ortiz (current)</div>
+  <div class="ctx">## The four layers</div><div class="ctx">## The four layers</div>
+  <div class="del">- Domain: entities and value objects.</div><div class="add">+ Domain: entities, value objects, domain events.</div>
+  <div class="ctx">Application: use cases and ports.</div><div class="ctx">Application: use cases and ports.</div>
+ </div>
+ <p class="hint mono">Restore is disabled for the current version.</p>
+</aside>
+<div class="slash" id="slash" hidden role="listbox" aria-label="Insert block"></div>
+<div class="pal" id="pal" hidden>
+ <div class="pbox" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="pin"><span>&gt;</span><input id="pq" type="text" placeholder="Search or run a command" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="pl" autocomplete="off"><button id="pc" aria-label="Close palette">esc</button></div>
+  <ul class="pl" id="pl" role="listbox"></ul>
+  <div class="pf"><span><kbd>up</kbd> <kbd>down</kbd> move</span><span><kbd>enter</kbd> run</span><span><kbd>esc</kbd> close</span></div>
+ </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="badge"><span>Mockup E: Terminal</span><a href="../index.html">back to index</a></div>
+<footer class="status" role="contentinfo"><b id="sv">HOME</b><span>rev 1.3</span><span id="wc">0 words</span><span class="opt">utf-8</span><span class="sp" id="ss">saved</span></footer>
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var NAV=[["Get started",["Overview","Run it locally"]],["Architecture",["Layers and the dependency rule","Bounded contexts","Errors as problem+json","Decision record 0001"]],["Guides",["Add a module","Add an endpoint"]],["Operations",["Runbooks","Rollback"]],["Changelog",[]]];
+var ST={"Layers and the dependency rule":"Published","Bounded contexts":"In review","Errors as problem+json":"Draft","Add a module":"Published","Runbooks":"Draft","Rollback":"Published"};
+var ARTICLE="Layers and the dependency rule";
+function chipCls(s){return s==="Published"?"pub":s==="In review"?"rev":"dra"}
+/* sidebar */
+var side=$("#side"),h="";
+NAV.forEach(function(g){
+ if(!g[1].length){h+='<div class="ng">'+g[0]+'</div>';h+='<a class="ni" data-j href="#article" data-t="'+g[0]+'">'+g[0]+'</a>';return}
+ h+='<div class="ng">'+g[0]+'/</div>';
+ g[1].forEach(function(p){h+='<a class="ni" data-j href="#article" data-t="'+p+'"'+(p===ARTICLE?' aria-current="true"':'')+'>'+p+'</a>'});
+});
+side.innerHTML=h;
+function setActive(t){$$(".ni",side).forEach(function(a){if(a.dataset.t===t)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")})}
+side.addEventListener("click",function(e){var a=e.target.closest(".ni");if(!a)return;setActive(a.dataset.t);document.body.classList.remove("nav");$("#menuBtn").setAttribute("aria-expanded","false")});
+$$("[data-go]").forEach(function(a){a.addEventListener("click",function(){setActive(a.dataset.go);window.scrollTo(0,0)})});
+/* studio tree */
+var tr="";NAV.forEach(function(g){if(!g[1].length)return;tr+='<li class="g">'+g[0]+'/</li>';g[1].forEach(function(p){var s=ST[p];tr+='<li class="f'+(p===ARTICLE?' on':'')+'" tabindex="0" data-p="'+p+'"><span class="dh" aria-hidden="true">::</span><span class="nm">'+p+'</span>'+(s?'<span class="chip '+chipCls(s)+'">'+s+'</span>':'')+'</li>'})});
+$("#tree").innerHTML=tr;
+$("#tree").addEventListener("click",function(e){var l=e.target.closest(".f");if(!l)return;$$("#tree .f").forEach(function(x){x.classList.remove("on")});l.classList.add("on")});
+$("#tree").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var l=e.target.closest(".f");if(l){e.preventDefault();l.click()}}});
+/* views */
+var VIEWS=["home","article","studio"],cur="home";
+function wordCount(){var el=cur==="studio"?$("#ed"):cur==="article"?$("#article"):$("#v-home");var n=(el.textContent.trim().match(/\S+/g)||[]).length;$("#wc").textContent=n+" words"}
+function show(v){
+ if(VIEWS.indexOf(v)<0)v="home";cur=v;document.body.dataset.view=v;
+ VIEWS.forEach(function(x){$("#v-"+x).classList.toggle("on",x===v)});
+ $$(".tab").forEach(function(t){if(t.dataset.tab===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
+ $("#sv").textContent=v.toUpperCase();document.body.classList.remove("nav");$("#menuBtn").setAttribute("aria-expanded","false");
+ closeDrawer();wordCount();document.title="Notes Docs - "+v+" (Mockup E)";
+}
+function route(){var v=location.hash.replace("#","");if(VIEWS.indexOf(v)<0&&!/^s\d$/.test(v))v=cur==="home"&&!v?"home":cur;if(/^s\d$/.test(v))v="article";show(v)}
+window.addEventListener("hashchange",function(){var v=location.hash.slice(1);if(VIEWS.indexOf(v)>=0)show(v)});
+function go(v){if(location.hash==="#"+v)show(v);else location.hash=v}
+/* mobile nav */
+$("#menuBtn").addEventListener("click",function(){var o=document.body.classList.toggle("nav");this.setAttribute("aria-expanded",o)});
+$("#scrim").addEventListener("click",function(){document.body.classList.remove("nav")});
+/* theme */
+var root=document.documentElement,TH="notes-docs-e-theme";
+function setTheme(t){root.dataset.theme=t;try{localStorage.setItem(TH,t)}catch(e){}$("#themeBtn").textContent=t==="dark"?"dark":"light"}
+var st0=null;try{st0=localStorage.getItem(TH)}catch(e){}
+setTheme(st0==="light"||st0==="dark"?st0:"dark");
+$("#themeBtn").addEventListener("click",function(){setTheme(root.dataset.theme==="dark"?"light":"dark")});
+/* toast */
+var tt;function toast(m){var t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},2000)}
+/* palette */
+var ITEMS=[];
+var KW={"Layers and the dependency rule":"layer","Add a module":"layer","Decision record 0001":"layer"};
+NAV.forEach(function(g){g[1].forEach(function(p){ITEMS.push({t:p,s:g[0],k:KW[p]||"",run:function(){setActive(p);go("article")}})})});
+ITEMS.push({t:"Changelog",s:"Changelog",k:"",run:function(){setActive("Changelog");go("article")}});
+ITEMS.push({t:"Go to home",s:"command",k:"g h",run:function(){go("home")}},{t:"Go to article",s:"command",k:"g a",run:function(){go("article")}},{t:"Go to studio",s:"command",k:"g s",run:function(){go("studio")}},{t:"Toggle theme",s:"command",k:"dark light",run:function(){$("#themeBtn").click()}});
+var pal=$("#pal"),pq=$("#pq"),pl=$("#pl"),sel=0,shown=[],lastFocus=null;
+function renderPal(){
+ var q=pq.value.trim().toLowerCase();
+ shown=ITEMS.filter(function(i){return !q||(i.t+" "+i.s+" "+i.k).toLowerCase().indexOf(q)>=0});
+ if(sel>=shown.length)sel=shown.length-1;if(sel<0)sel=0;
+ pl.innerHTML=shown.length?shown.map(function(i,n){return '<li role="option" id="po'+n+'" data-n="'+n+'" aria-selected="'+(n===sel)+'"><span>'+i.t+'</span><span class="sec2">'+i.s+'</span></li>'}).join(""):'<li role="option" aria-selected="false">No match. Try a page title or "layer".</li>';
+ pq.setAttribute("aria-activedescendant",shown.length?"po"+sel:"");
+ var s=$("#po"+sel);if(s&&s.scrollIntoView)s.scrollIntoView({block:"nearest"});
+}
+function openPal(){lastFocus=document.activeElement;pal.hidden=false;pq.value="";sel=0;renderPal();pq.focus()}
+function closePal(){pal.hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function runSel(){var i=shown[sel];if(i){closePal();i.run()}}
+$("#openPal").addEventListener("click",openPal);$("#pc").addEventListener("click",closePal);
+pq.addEventListener("input",function(){sel=0;renderPal()});
+pl.addEventListener("click",function(e){var li=e.target.closest("li[data-n]");if(li){sel=+li.dataset.n;runSel()}});
+pal.addEventListener("mousedown",function(e){if(e.target===pal)closePal()});
+pal.addEventListener("keydown",function(e){
+ if(e.key==="ArrowDown"){e.preventDefault();sel=Math.min(sel+1,shown.length-1);renderPal()}
+ else if(e.key==="ArrowUp"){e.preventDefault();sel=Math.max(sel-1,0);renderPal()}
+ else if(e.key==="Enter"){e.preventDefault();runSel()}
+ else if(e.key==="Escape"){e.preventDefault();closePal()}
+ else if(e.key==="Tab"){e.preventDefault();(document.activeElement===pq?$("#pc"):pq).focus()}
+});
+/* article: tabs, copy, feedback, scrollspy */
+var ctabs=$$("#ctabs [role=tab]");
+function pickTab(t){ctabs.forEach(function(b){var on=b===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;$("#"+b.getAttribute("aria-controls")).hidden=!on})}
+ctabs.forEach(function(b,i){b.addEventListener("click",function(){pickTab(b)});b.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=ctabs[(i+(e.key==="ArrowRight"?1:ctabs.length-1))%ctabs.length];pickTab(n);n.focus()}})});
+$("#copyBtn").addEventListener("click",function(){
+ var b=this,p=$$("#article pre").filter(function(x){return !x.hidden})[0],txt=p.textContent;
+ function ok(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)}
+ function fb(){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(ta);ok()}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fb);else fb();
+});
+$$("#fb [data-v]").forEach(function(b){b.addEventListener("click",function(){$("#fbMsg").textContent=b.dataset.v==="yes"?"Thanks. Glad it helped.":"Thanks. Tell the editors what was missing.";$$("#fb button").forEach(function(x){x.disabled=true})})});
+var heads=$$("#article h2"),tocs=$$(".toc a");
+function spy(){if(cur!=="article")return;var y=80,id=heads[0].id;heads.forEach(function(h){if(h.getBoundingClientRect().top<=y+10)id=h.id});if(window.innerHeight+window.scrollY>=document.body.scrollHeight-4)id=heads[heads.length-1].id;tocs.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+id)})}
+window.addEventListener("scroll",spy,{passive:true});
+$$(".toc a").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var t=$(a.getAttribute("href"));t.scrollIntoView();spy()})});
+$$("#article h2 a").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault()})});
+/* studio: panels */
+$$(".ptabs [role=tab]").forEach(function(b){b.addEventListener("click",function(){$$(".ptabs [role=tab]").forEach(function(x){x.setAttribute("aria-selected",x===b);$("#pp-"+x.dataset.p).hidden=x!==b})})});
+var seoD=$("#seoD");function cnt(){$("#cc").textContent=seoD.value.length}seoD.addEventListener("input",cnt);cnt();
+var REV=[["v1.3","Maya Ortiz","today 10:42","current"],["v1.2","Jonas Weber","yesterday",""],["v1.1","Maya Ortiz","3 days ago",""]];
+var rh=REV.map(function(r){return '<li><span class="v">'+r[0]+'</span><span>'+r[1]+'</span><span class="m">'+r[2]+(r[3]?" (current)":"")+'</span></li>'}).join("");
+$("#rl1").innerHTML=rh;$("#rl2").innerHTML=rh;
+var drawer=$("#drawer");
+function openDrawer(){drawer.hidden=false;$("#closeRev").focus()}
+function closeDrawer(){if(!drawer.hidden){drawer.hidden=true;$("#revBtn").focus&&cur==="studio"&&$("#revBtn").focus()}}
+$("#revBtn").addEventListener("click",function(){drawer.hidden?openDrawer():closeDrawer()});
+$("#revBtn2").addEventListener("click",openDrawer);$("#closeRev").addEventListener("click",closeDrawer);
+drawer.addEventListener("keydown",function(e){if(e.key==="Escape")closeDrawer()});
+/* status chip menu */
+var stM=$("#stMenu"),stB=$("#stBtn");
+function setStatus(s){$("#stVal").textContent=s;$("#stSel").value=s;ST[ARTICLE]=s;var f=$('#tree .f[data-p="'+ARTICLE+'"] .chip');if(f){f.textContent=s;f.className="chip "+chipCls(s)}$$("#stMenu button").forEach(function(b){b.classList.toggle("sel",b.dataset.s===s)});toast("Status set to "+s)}
+stB.addEventListener("click",function(){stM.hidden=!stM.hidden;stB.setAttribute("aria-expanded",!stM.hidden);if(!stM.hidden)$("#stMenu button").focus()});
+stM.addEventListener("click",function(e){var b=e.target.closest("button");if(b){setStatus(b.dataset.s);stM.hidden=true;stB.setAttribute("aria-expanded","false");stB.focus()}});
+stM.addEventListener("keydown",function(e){var bs=$$("button",stM),i=bs.indexOf(document.activeElement);if(e.key==="ArrowDown"){e.preventDefault();bs[(i+1)%bs.length].focus()}else if(e.key==="ArrowUp"){e.preventDefault();bs[(i+bs.length-1)%bs.length].focus()}else if(e.key==="Escape"){stM.hidden=true;stB.setAttribute("aria-expanded","false");stB.focus()}});
+$("#stSel").addEventListener("change",function(){setStatus(this.value)});
+document.addEventListener("click",function(e){if(!stM.hidden&&!e.target.closest(".menuwrap")){stM.hidden=true;stB.setAttribute("aria-expanded","false")}});
+$("#pubBtn").addEventListener("click",function(){$("#stVal").textContent="Published";$("#stSel").value="Published";toast("Published");$("#ss").textContent="saved";$("#saved").textContent="Saved just now"});
+$("#prevBtn").addEventListener("click",function(){go("article")});
+/* editor + slash menu */
+var ed=$("#ed"),slash=$("#slash"),BL=[["Heading","h2","New heading"],["Paragraph","p","New paragraph"],["Callout","div","Callout text"],["Code block","pre","code here"],["Table","table",""],["Image","p","[image: alt text]"],["Divider","hr",""]];
+var ss=0,savedT;
+function renderSlash(){slash.innerHTML=BL.map(function(b,i){return '<div role="option" data-i="'+i+'" aria-selected="'+(i===ss)+'" class="'+(i===ss?"sel":"")+'"><span>'+b[0]+'</span><span>/'+b[0].split(" ")[0].toLowerCase()+'</span></div>'}).join("")}
+function openSlash(){
+ var r=null,s=getSelection();if(s.rangeCount){r=s.getRangeAt(0).cloneRange();r.collapse(true)}
+ var rc=r&&r.getClientRects()[0],x,y;
+ if(rc&&rc.height){x=rc.left;y=rc.bottom+4}else{var base=(s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement));var b=(base&&ed.contains(base)?base:ed).getBoundingClientRect();x=b.left+80;y=b.bottom}
+ ss=0;renderSlash();slash.hidden=false;
+ slash.style.left=Math.max(6,Math.min(x,innerWidth-232))+"px";slash.style.top=Math.max(52,Math.min(y,innerHeight-270))+"px";
+}
+function closeSlash(){slash.hidden=true}
+function insertBlock(i){
+ var d=BL[i],el;
+ if(d[1]==="table"){el=document.createElement("table");el.innerHTML="<tbody><tr><th>Layer</th><th>May import</th></tr><tr><td>Domain</td><td>nothing</td></tr></tbody>"}
+ else if(d[1]==="div"){el=document.createElement("div");el.className="call";el.innerHTML="<strong>Note.</strong> "+d[2]}
+ else if(d[1]==="hr"){el=document.createElement("hr")}
+ else{el=document.createElement(d[1]);el.textContent=d[2]}
+ var s=getSelection(),n=s.anchorNode,blk=null;
+ while(n&&n!==ed){if(n.parentNode===ed){blk=n;break}n=n.parentNode}
+ if(blk)blk.after(el);else ed.appendChild(el);
+ closeSlash();ed.focus();
+ var r=document.createRange();r.selectNodeContents(el);r.collapse(false);s.removeAllRanges();s.addRange(r);
+ toast("Inserted "+d[0].toLowerCase());markDirty();
+}
+function markDirty(){$("#ss").textContent="unsaved";$("#saved").textContent="Unsaved changes";clearTimeout(savedT);savedT=setTimeout(function(){$("#ss").textContent="saved";$("#saved").textContent="Saved just now"},900);wordCount()}
+ed.addEventListener("input",markDirty);
+ed.addEventListener("keydown",function(e){
+ if(e.key==="/"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();slash.hidden?openSlash():closeSlash();return}
+ if(!slash.hidden){
+  if(e.key==="ArrowDown"){e.preventDefault();ss=(ss+1)%BL.length;renderSlash()}
+  else if(e.key==="ArrowUp"){e.preventDefault();ss=(ss+BL.length-1)%BL.length;renderSlash()}
+  else if(e.key==="Enter"){e.preventDefault();insertBlock(ss)}
+  else if(e.key==="Escape"){e.preventDefault();closeSlash()}
+ }
+});
+ed.addEventListener("blur",function(){setTimeout(function(){if(!slash.contains(document.activeElement))closeSlash()},120)});
+slash.addEventListener("mousedown",function(e){e.preventDefault();var d=e.target.closest("[data-i]");if(d)insertBlock(+d.dataset.i)});
+/* global keys */
+var gPending=false,gT;
+function inField(t){return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))}
+document.addEventListener("keydown",function(e){
+ if(!pal.hidden)return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openPal();return}
+ if(e.key==="Escape"){document.body.classList.remove("nav");closeDrawer();return}
+ if(inField(e.target)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==="/"){e.preventDefault();openPal();return}
+ if(gPending){gPending=false;clearTimeout(gT);var m={h:"home",a:"article",s:"studio"}[e.key];if(m){e.preventDefault();go(m)}return}
+ if(e.key==="g"){gPending=true;gT=setTimeout(function(){gPending=false},1000);return}
+ if(e.key==="j"||e.key==="k"){
+  var list=cur==="home"?$$("#cmdList [data-j]"):cur==="studio"?$$("#tree .f"):$$("#side [data-j]");
+  if(!list.length)return;var i=list.indexOf(document.activeElement);
+  if(i<0)i=e.key==="j"?-1:0;
+  var n=list[Math.max(0,Math.min(list.length-1,i+(e.key==="j"?1:-1)))];n.focus();e.preventDefault();
+ }
+});
+/* init */
+show(VIEWS.indexOf(location.hash.slice(1))>=0?location.hash.slice(1):"home");
+setStatus.call&&$$("#stMenu button").forEach(function(b){b.classList.toggle("sel",b.dataset.s==="Published")});
+spy();
+})();
+</script>
+</body>
+</html>

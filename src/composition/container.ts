@@ -2,6 +2,20 @@ import "server-only";
 import { CreateNote, DeleteNote, GetNote, ListMyNotes, UpdateNote, type NoteDeps } from "@/modules/notes/application/use-cases";
 import { DrizzleNoteRepository } from "@/modules/notes/infrastructure/db/drizzle-note-repository";
 import { createNotesController } from "@/modules/notes/presentation/http/notes.controller";
+import { ChangeUserRole, ListUsers, UpdateSiteSettings } from "@/modules/docs/application/admin";
+import {
+  ChangePageStatus, CreatePage, DeletePage, GetPageForEditing, GetRevision, ListAllPages, ListRevisions, MovePage,
+  RestoreRevision, UpdatePage,
+} from "@/modules/docs/application/authoring";
+import type { DocsDeps } from "@/modules/docs/application/deps";
+import {
+  ExportPublicDocs, GetNavigation, GetPageByPath, GetPageMarkdown, GetSiteSettings, SearchPages, SubmitFeedback,
+} from "@/modules/docs/application/reading";
+import {
+  DrizzleFeedbackRepository, DrizzlePageRepository, DrizzlePageSearch, DrizzleRevisionRepository,
+  DrizzleSettingsRepository, DrizzleUserDirectory,
+} from "@/modules/docs/infrastructure/db/drizzle-docs-repositories";
+import { createDocsController } from "@/modules/docs/presentation/http/docs.controller";
 import { getDbContext } from "@/shared/infrastructure/db";
 import { InProcessEventPublisher, systemClock, uuidGenerator } from "@/shared/infrastructure/system";
 
@@ -20,8 +34,45 @@ function build() {
     tx: ctx,
     events,
   };
+  const docsDeps: DocsDeps = {
+    pages: new DrizzlePageRepository(ctx),
+    revisions: new DrizzleRevisionRepository(ctx),
+    settings: new DrizzleSettingsRepository(ctx),
+    feedback: new DrizzleFeedbackRepository(ctx),
+    search: new DrizzlePageSearch(ctx),
+    users: new DrizzleUserDirectory(ctx),
+    clock: systemClock,
+    ids: uuidGenerator,
+    tx: ctx,
+    events,
+  };
+  const docsUseCases = {
+    navigation: new GetNavigation(docsDeps),
+    pageByPath: new GetPageByPath(docsDeps),
+    markdown: new GetPageMarkdown(docsDeps),
+    settings: new GetSiteSettings(docsDeps),
+    search: new SearchPages(docsDeps),
+    feedback: new SubmitFeedback(docsDeps),
+    exportPublic: new ExportPublicDocs(docsDeps),
+    allPages: new ListAllPages(docsDeps),
+    getPage: new GetPageForEditing(docsDeps),
+    createPage: new CreatePage(docsDeps),
+    updatePage: new UpdatePage(docsDeps),
+    changeStatus: new ChangePageStatus(docsDeps),
+    movePage: new MovePage(docsDeps),
+    deletePage: new DeletePage(docsDeps),
+    listRevisions: new ListRevisions(docsDeps),
+    getRevision: new GetRevision(docsDeps),
+    restoreRevision: new RestoreRevision(docsDeps),
+    updateSettings: new UpdateSiteSettings(docsDeps),
+    listUsers: new ListUsers(docsDeps),
+    changeRole: new ChangeUserRole(docsDeps),
+  };
   return {
     ctx,
+    /** Use cases for server-rendered pages (they call these directly, not over HTTP). */
+    docs: docsUseCases,
+    docsHttp: createDocsController(docsUseCases),
     notes: createNotesController({
       create: new CreateNote(deps),
       list: new ListMyNotes(deps),

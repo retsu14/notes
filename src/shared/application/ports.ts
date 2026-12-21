@@ -3,6 +3,8 @@ import type { DomainEvent } from "@/shared/domain/domain-event";
 /** Who is performing the use case. Resolved by the presentation layer, checked by use cases. */
 export interface Actor {
   readonly userId: string;
+  /** Account role ("admin" | "teacher" | "student"); modules interpret it. */
+  readonly role?: string;
 }
 
 export interface UseCase<TInput, TOutput> {
