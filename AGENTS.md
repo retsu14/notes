@@ -4,10 +4,27 @@ Read by every harness (Codex, Claude Code, others). Rules here outrank any skill
 
 ## Project
 
-- Stack: Next.js 16.5 (App Router, `app/`), React 19, TypeScript, Tailwind 4, ESLint. Host: Windows, PowerShell.
-- Goal: **TBD**. The owner sets it later; ask before inventing product scope.
-- Commands: `npm run dev`, `npm run lint`, `npm run build`.
+- Stack: Next.js 16.5 (App Router, `src/app/`), React 19, TypeScript, Tailwind 4, Drizzle ORM, Postgres (local Docker for dev/tests, Neon deployed), Zod, Better Auth, TanStack Query, Zustand, Vitest. Host: Windows, PowerShell.
+- Goal: **TBD**. The owner sets it later; ask before inventing product scope. `src/modules/notes` is a removable tracer-bullet example.
+- Commands: `npm run dev` · `lint` · `typecheck` · `test` (unit) · `test:int` (local `notes_test` DB) · `build` · `db:up` · `db:generate` · `db:migrate`.
 - Next.js docs ship in `node_modules/next/dist/docs/`; read the relevant page before writing Next code (see the block below).
+
+## Architecture (Clean Architecture + DDD)
+
+Dependencies point inward: `domain` <- `application` <- `infrastructure` / `presentation` <- `src/app`. Each bounded context is `src/modules/<ctx>/{domain,application,infrastructure,presentation}`; shared kernel in `src/shared`; wiring only in `src/composition`. ESLint enforces the import rules (`npm run lint` fails on a violation). Domain stays pure TypeScript: no Next, React, Drizzle, Zod or Better Auth.
+
+Routes in `src/app/api/v1/**` are thin: `handle(controller)` -> Zod parse -> use case -> DTO. Use cases take the actor and check ownership. Server data lives in TanStack Query; Zustand holds UI-only state. Details, folder map, add-a-module steps: `docs/architecture/README.md`.
+
+## Knowledge graph (graphify)
+
+`graphify-out/` holds the project's knowledge graph (`graph.json`, `GRAPH_REPORT.md`, `graph.html`). Scope is set in `.graphifyignore` (skips the vendored `.agents/`).
+
+- **Query first.** For a question about the code or docs, run `graphify query "<question>"` before the first grep or file read; use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for one concept. Open raw files only for lines the graph already located.
+- **Keep it current on every change.** After editing code run `graphify update .` (AST only, free). After editing docs run `/graphify . --update`. Run the update before each commit, so the graph in the commit matches the code.
+- Never hand-edit `graphify-out/`. If results look stale, rebuild instead of guessing.
+- Put these three rules in every subagent brief that explores code.
+
+Env files: `.env.development` (local Docker DB, agents may use), `.env.production` (owner only; agents never create, read or use it). Neon is deployed: agents never connect to it.
 
 ## Hard rules
 
@@ -26,7 +43,7 @@ Full text, subagent safety block: `docs/agents/guardrails.md`.
 
 understand -> brainstorm (new behaviour) -> plan -> implement small steps -> review -> verify -> document.
 
-**Done** means: `npm run lint` and `npm run build` pass, the change is seen working in the browser, and `docs/<YYYY-MM-DD>/<slug>/README.md` records what changed and what is unverified.
+**Done** means: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass (plus `npm run test:int` when persistence changed), the change is seen working in the browser, and `docs/<YYYY-MM-DD>/<slug>/README.md` records what changed and what is unverified.
 
 Per-task steps: `docs/agents/sop.md`.
 
@@ -66,6 +83,7 @@ Spawn agents for independent work or wide file reads; do small lookups inline. E
 ## Read next
 
 - Deciding ask vs act, parallel vs sequence, when to stop: `docs/agents/heuristics.md`
+- Adding a module, endpoint or table; deciding where code goes: `docs/architecture/README.md` (decisions: `docs/architecture/adr/`)
 - Starting a task of a known type: `docs/agents/sop.md`
 - Ending a session, or handing work over: `docs/agents/handoff.md` (context files in `docs/context/`)
 - Dev server, build failure, dependency, hung command, skill update: `docs/agents/runbooks.md`

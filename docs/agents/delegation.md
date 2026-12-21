@@ -46,6 +46,7 @@ CONTEXT: read AGENTS.md, then <docs/context file or README paths>
 SCOPE: may edit <exact files>; read-only elsewhere
 RULED OUT: <already tried / not wanted>
 SKILLS: read .agents/skills/<name>/SKILL.md before starting
+GRAPH: run `graphify query "<question>"` before grepping; after editing code run `graphify update .`
 SAFETY: <paste block from guardrails.md>
 REPORT: facts with evidence (command + output); files changed; what you did not verify
 NOTE: approvals do not carry over; ask the owner before any gated step

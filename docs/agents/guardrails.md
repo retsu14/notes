@@ -35,6 +35,7 @@ Then wait. A yes covers only the items named, once.
 ## 5. Data and secrets
 
 - No live, staging or production database access of any kind, including read-only queries. Write SQL for the owner to run.
+- Neon is the deployed database. Only the local Docker Postgres (`localhost:5433`) is allowed. Never set `ALLOW_REMOTE_DB=1`, never create, read, print or copy `.env.production`, and never put a Neon URL in any file an agent can read.
 - Keep secrets out of commits, docs, hand-offs and requests to outside services: no tokens, keys, passwords, `.env` contents.
 - Private details about the owner and project stay out of outside requests (URLs, headers, payloads).
 

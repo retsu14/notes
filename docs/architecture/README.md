@@ -64,5 +64,22 @@ drizzle/                        generated migrations (committed)
 5. Presentation: Zod schemas + controller; add routes in `src/app/api/v1/<resource>/`; add hooks and store under `presentation/ui`.
 6. Register the use cases in `src/composition/container.ts`. Run lint, typecheck, tests, build.
 
+## Environments
+| File | Used by | Holds |
+|---|---|---|
+| `.env.development` | `next dev`, drizzle-kit, integration tests | local Docker DB URLs, dev auth secret (git-ignored) |
+| `.env.local` | overrides, wins in dev | personal overrides (git-ignored) |
+| `.env.production` | `next build/start`, `docker-compose.prod.yml` | Neon pooled URL, production secret; **owner only** |
+| `*.example` | committed templates | placeholders only |
+
+Docker: `docker-compose.yml` (local DB, plus the dev app under `--profile app`) and `docker-compose.prod.yml` (standalone production image, Neon). The `Dockerfile` has `development` and `production` targets, copied from the expense-tracker project and adapted (no `--webpack`: this project's Tailwind runs through Turbopack).
+
+## Decisions made while building (differences from the plan)
+- No `src/proxy.ts`: the single page already shows the sign-in form when signed out, so a redirect adds nothing. Add it when there are protected pages.
+- No extra security headers yet (expense-tracker has them); add when the product is defined.
+- `owner_id` on notes is a plain id, not a foreign key to the auth tables, to keep the notes context independent of user storage.
+- Better Auth tables are hand-written in `src/shared/infrastructure/auth/auth.schema.ts` (the package ships no CLI); they were checked against the installed `@better-auth/core` schema. Re-check on a Better Auth upgrade.
+- `@types/node` moved to ^24 (Vitest 5 requires ^22 or >=24; the machine runs Node 24).
+
 ## Database safety
 Dev and tests use the **local Docker** Postgres only (`npm run db:up`, host port 5433). Neon is a deployed environment: agents never connect to it; migrations there are applied by the owner. See `docs/agents/runbooks.md`.
