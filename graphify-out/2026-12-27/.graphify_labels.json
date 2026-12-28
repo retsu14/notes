@@ -1,0 +1,15 @@
+{
+  "1": "Dev Docker Compose",
+  "4": "Agent Setup & Architecture Docs",
+  "7": "Client API & Notes Page",
+  "8": "AGENTS.md Operating Guide",
+  "9": "Prod Docker Compose",
+  "11": "Dev Dependencies",
+  "12": "TypeScript Config",
+  "13": "Runtime Dependencies",
+  "15": "npm Scripts",
+  "16": "ESLint Layer Rules",
+  "19": "Boilerplate README",
+  "20": "Integration Test Setup",
+  "21": "Server-Only Stub"
+}
