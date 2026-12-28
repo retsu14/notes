@@ -83,7 +83,7 @@ export function SubjectPreview({ owner }: { owner: boolean }) {
       <Link href="/lessons">Browse all lessons <span aria-hidden="true">→</span></Link>
     </div>
     <div className={styles.preview}>
-      {groups.slice(0, 3).map(({ key, title, count }, i) => (
+      {groups.slice(0, 6).map(({ key, title, count }, i) => (
         <Link key={key} className={styles.card} data-tone={i} href={semesters.some(s => s.slug === key && tree.some(n => n.id === s.id)) ? `/docs/${key}` : { pathname: "/lessons", query: { subject: key } }}>
           <div className={styles.art}><CoverArt tone={coverFor(title)} /></div>
           <div className={styles.caption}>

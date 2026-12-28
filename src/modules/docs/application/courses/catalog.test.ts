@@ -3,6 +3,11 @@ import { Page } from "../../domain/page";
 import { ExportPublicDocs, GetNavigation, GetPageByPath, GetPageMarkdown, SearchPages } from "../reading";
 import { makeDocsDeps } from "../testing/in-memory";
 import { coursePages } from "./catalog";
+import { blocksToMarkdown } from "../../domain/blocks";
+import { markdownToBlocks } from "../../domain/markdown-import";
+import { javascript } from "./javascript";
+import { frontend } from "./frontend";
+import { databases } from "./databases";
 import { im1 } from "./im1";
 import { im2 } from "./im2";
 import { ImportCourse } from "./import-course";
@@ -11,6 +16,28 @@ const courses = [im1, im2].map(coursePages);
 const deps = () => ({ ...makeDocsDeps(), courses });
 
 describe("teaching courses", () => {
+  it("opens every practice lesson and preserves teaching cues when copied", async () => {
+    const all = [...courses, ...[javascript, frontend, databases].map(coursePages)];
+    const d = { ...deps(), courses: all };
+    const { tree } = await new GetNavigation(d).execute(undefined, null);
+    expect(tree.map(n => n.path)).toEqual(["im1", "im2", "javascript", "frontend", "databases"]);
+    expect(new Set(all.flat().map(p => p.id)).size).toBe(105);
+    for (const subject of tree) {
+      for (const lesson of subject.children.flatMap(topic => topic.children)) {
+        const segments = lesson.path.split("/");
+        const view = await new GetPageByPath(d).execute({ segments }, null);
+        expect(view.bundled).toBe(true);
+        const page = all.flat().find(p => p.id === lesson.id)!;
+        const markdown = blocksToMarkdown(page.content);
+        expect(markdown, lesson.path).toContain("## Practice");
+        expect(markdown, lesson.path).toMatch(/^- /m);
+        expect(markdown, lesson.path).toMatch(/\*\*[^*]+\*\*/);
+        expect(markdown).not.toContain("[!TIP]");
+        expect(markdownToBlocks(markdown).some(b => b.type === "callout" && b.props?.kind === "tip")).toBe(true);
+      }
+    }
+  });
+
   it("opens with standalone PHP and uses descriptive titles throughout", () => {
     const first = courses[0][2];
     expect(first.contentText).toContain("<?php");
