@@ -1,10 +1,8 @@
 {
   "1": "Dev Docker Compose",
-  "4": "Agent Setup & Architecture Docs",
   "8": "AGENTS.md Operating Guide",
   "12": "TypeScript Config",
   "15": "npm Scripts",
-  "19": "Boilerplate README",
   "20": "Integration Test Setup",
   "21": "Server-Only Stub"
 }

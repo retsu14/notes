@@ -51,6 +51,12 @@ export function markdownToBlocks(md: string): Block[] {
       continue;
     }
     if (/^(-{3,}|\*{3,})\s*$/.test(line)) { blocks.push({ id: nextId(), type: "divider" }); i++; continue; }
+    const tip = /^> (?:\[!TIP\]|\*\*Tip:\*\*)\s+(.+)$/i.exec(line);
+    if (tip) {
+      blocks.push({ id: nextId(), type: "callout", props: { kind: "tip" }, content: parseInline(tip[1]) });
+      i++;
+      continue;
+    }
     if (line.startsWith(">")) {
       const q: string[] = [];
       for (; i < lines.length && lines[i].startsWith(">"); i++) q.push(lines[i].replace(/^>\s?/, ""));

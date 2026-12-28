@@ -121,14 +121,14 @@ export function PageManager({ importAction }: { importAction: (slug: string) => 
       </header>
       {tree.data && courses.length > 0 && <details className="course-import">
         <summary>Import a teaching course for editing</summary>
-        <p>These courses are already public. Importing saves 8 units and 18 lessons in Studio with their current links. Unpublish the imported subject to hide it. Deleting the entire subject restores the bundled edition.</p>
-        {courses.map(({ slug: key }) => <div key={key}>
-          <Link href={`/docs/${key}`}>Preview Information Management {key.slice(-1)}</Link>
+        <p>These courses are already public. Importing saves the overview, topics and lessons in Studio with their current links. Unpublish the imported subject to hide it. Deleting the entire subject restores the bundled edition.</p>
+        {courses.map(({ slug: key, label }) => <div key={key}>
+          <Link href={`/docs/${key}`}>Preview {label}</Link>
           <button type="button" className="btn" disabled={courseImport.isPending || move.isPending}
             onClick={() => {
-              if (window.confirm(`Import ${key.toUpperCase()} as 27 published pages for editing? Existing pages will not be replaced.`)) courseImport.mutate(key);
+              if (window.confirm(`Import ${label} as published pages for editing? Existing pages will not be replaced.`)) courseImport.mutate(key);
             }}>
-            {courseImport.isPending && courseImport.variables === key ? "Importing…" : "Import " + key.toUpperCase()}
+            {courseImport.isPending && courseImport.variables === key ? "Importing…" : "Import " + label}
           </button>
         </div>)}
         {courseImport.isError && <p role="alert">Import did not finish. Refresh Studio to check for an existing course before retrying.</p>}

@@ -340,7 +340,7 @@ table.plain th { font-weight: 700; border-bottom: 2px solid var(--text); }
 }
 @media print { .docs-side, .docs-header, .toc, .meta .feedback, .pager, .announce { display: none !important; } .docs-frame { display: block; } }
 
-/* Keep the platform picker and keyboard behavior. Reserve a separate arrow gutter. */
+/* The closed field also works in browsers that provide their own system menu. */
 :is(.docs-frame, .studio-frame) select:not([multiple]):not([size]) {
   appearance: none;
   padding-inline: 14px 44px;
@@ -353,6 +353,98 @@ table.plain th { font-weight: 700; border-bottom: 2px solid var(--text); }
 :is(.docs-frame, .studio-frame) select:enabled:hover { border-color: var(--violet); }
 :is(.docs-frame, .studio-frame) select:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 .studio-frame .bn-callout select:not([multiple]):not([size]) { width: auto; height: 38px; padding-block: 4px; }
+
+/* The browser handles focus, type-ahead, touch, and placing the menu above or below. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  @media (forced-colors: none) {
+    :is(.docs-frame, .studio-frame) select:not([multiple]):not([size]),
+    :is(.docs-frame, .studio-frame) select:not([multiple]):not([size])::picker(select) {
+      appearance: base-select;
+    }
+
+    :is(.docs-frame, .studio-frame) select:not([multiple]):not([size]) {
+      align-items: center;
+      gap: 12px;
+      padding-inline: 14px;
+      background-image: none;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    :is(.docs-frame, .studio-frame) select::picker-icon {
+      content: "";
+      flex: none;
+      width: 8px;
+      height: 8px;
+      margin: 0 3px 4px auto;
+      border: solid var(--violet);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    :is(.docs-frame, .studio-frame) select:open::picker-icon {
+      transform: translateY(4px) rotate(225deg);
+    }
+    :is(.docs-frame, .studio-frame) select:open {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--violet) 13%, transparent);
+    }
+    :is(.docs-frame, .studio-frame) select::picker(select) {
+      margin-block: 7px;
+      padding: 6px;
+      max-height: min(25rem, 55dvh);
+      max-width: calc(100vw - 24px);
+      min-width: min(100vw - 24px, max(11rem, anchor-size(width)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-padding: 6px;
+      border: 1px solid var(--rule);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: 0 14px 36px -10px #29164138, 0 3px 8px #2916410d;
+      color: var(--text);
+      font: inherit;
+    }
+    :is(.docs-frame, .studio-frame) select option {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      gap: 12px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    :is(.docs-frame, .studio-frame) select option::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+      color: var(--violet);
+      font-weight: bold;
+    }
+    :is(.docs-frame, .studio-frame) select option:disabled { color: var(--muted); cursor: default; }
+    :is(.docs-frame, .studio-frame) select option:enabled:hover {
+      background: color-mix(in srgb, var(--violet) 7%, var(--surface));
+    }
+    :is(.docs-frame, .studio-frame) select option:checked {
+      background: var(--paper-2);
+      color: var(--violet);
+      font-weight: 700;
+    }
+    :is(.docs-frame, .studio-frame) select option:focus-visible {
+      outline: 2px solid var(--violet);
+      outline-offset: -2px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :is(.docs-frame, .studio-frame) select::picker-icon { transition: transform .18s ease; }
+      :is(.docs-frame, .studio-frame) select:open::picker(select) {
+        animation: notebook-menu-in .14s ease-out;
+      }
+      @keyframes notebook-menu-in { from { opacity: 0; transform: translateY(-3px); } }
+    }
+  }
+}
 @media (forced-colors: active) {
   :is(.docs-frame, .studio-frame) select:not([multiple]):not([size]) {
     appearance: auto;

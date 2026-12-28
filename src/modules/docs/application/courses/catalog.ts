@@ -1,4 +1,5 @@
 import { markdownToBlocks } from "../../domain/markdown-import";
+import { slugify } from "../../domain/slug";
 import { Page } from "../../domain/page";
 import { pageId, type PageId } from "../../domain/page-id";
 import type { PageNode } from "../../domain/page-tree";
@@ -19,9 +20,9 @@ export function coursePages(course: Course) {
     pages.push(page);
     return id;
   }
-  const root = add(course.slug, null, first ? -2 : -1, {
+  const root = add(course.slug, null, semesters.indexOf(semester) - 2, {
     ...course,
-    body: first ? `## Year 2, Semester 2
+    body: course.overview ?? (first ? `## Year 2, Semester 2
 
 Start with a three-line PHP file that greets a student. Learn how a browser displays the result, calculate grades, then build a form that checks attendance. You will use those skills to build a student management system with Laravel and MySQL.
 
@@ -50,18 +51,19 @@ Keep an API collection, a diagram of service connections, test results and a dep
 
 ## Lab references
 
-Use the [Sanctum guide](https://laravel.com/docs/12.x/sanctum), [Next.js App Router guide](https://nextjs.org/docs/app), [Docker Compose networking guide](https://docs.docker.com/compose/how-tos/networking/) and [Nginx proxy reference](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) as you test the examples.`,
+Use the [Sanctum guide](https://laravel.com/docs/12.x/sanctum), [Next.js App Router guide](https://nextjs.org/docs/app), [Docker Compose networking guide](https://docs.docker.com/compose/how-tos/networking/) and [Nginx proxy reference](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) as you test the examples.`),
   });
+  const legacy = first || course.slug === "im2";
   let week = 1;
   course.units.forEach((unit, i) => {
     // Keep existing bookmarks valid while displaying only descriptive titles.
-    const unitId = add("unit-" + (i + 1), root, i, {
+    const unitId = add(legacy ? "unit-" + (i + 1) : slugify(unit.title), root, i, {
       title: unit.title, summary: unit.summary,
       body: "## What you’ll learn\n\n" + unit.lessons.map(lesson =>
         `**${lesson.title}** — ${lesson.summary}`).join("\n\n"),
     });
     unit.lessons.forEach((lesson, j) => {
-      add("week-" + week, unitId, j, lesson);
+      add(legacy ? "week-" + week : slugify(lesson.title), unitId, j, lesson);
       week++;
     });
   });

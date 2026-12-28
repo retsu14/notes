@@ -39,7 +39,7 @@ function build() {
     events,
   };
   const docsDeps: DocsDeps = {
-    courses: [im1, im2].map(coursePages),
+    courses: [im1, im2, javascript, frontend, databases].map(coursePages),
     pages: new DrizzlePageRepository(ctx),
     revisions: new DrizzleRevisionRepository(ctx),
     settings: new DrizzleSettingsRepository(ctx),
@@ -97,3 +97,6 @@ export function getContainer(): Container {
   globalForContainer.__notesContainer ??= build();
   return globalForContainer.__notesContainer;
 }
+import { javascript } from "@/modules/docs/application/courses/javascript";
+import { frontend } from "@/modules/docs/application/courses/frontend";
+import { databases } from "@/modules/docs/application/courses/databases";
