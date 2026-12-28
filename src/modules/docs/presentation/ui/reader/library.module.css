@@ -192,7 +192,7 @@
   .sky > circle { opacity: .3; }
   .response { gap: 4px 14px; font-size: 13px; }
   .subjects { display: none; }
-  .mobileSubject { display: block; width: 100%; margin-block: 16px; }
+  .mobileSubject { display: flex; width: 100%; margin-block: 16px; }
   .index select { font-size: 14px; }
   .grid, .preview { grid-template-columns: minmax(0,1fr); margin-top: 16px; }
   .preview .card { flex-direction: row; }
