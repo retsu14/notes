@@ -1,6 +1,8 @@
 import { NotesPanel } from "@/modules/notes/presentation/ui/notes-panel";
 import { AuthGate } from "@/shared/ui/auth-panel";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 // Tracer-bullet page: proves auth -> API -> use cases -> Postgres -> TanStack Query -> Zustand end to end.
 export default function NotesTracer() {
   return (

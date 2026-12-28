@@ -109,6 +109,7 @@ export class SearchPages implements PublicUseCase<SearchInput, { results: Search
 }
 
 export interface PublicDocEntry {
+  updatedAt: string;
   title: string;
   path: string;
   summary: string;
@@ -130,7 +131,7 @@ export class ExportPublicDocs implements PublicUseCase<{ withMarkdown: boolean }
           const p = await source.load(n.id);
           markdown = p ? blocksToMarkdown(p.toSnapshot().content) : "";
         }
-        out.push({ title: n.title, path: n.path, summary: n.summary, markdown });
+        out.push({ title: n.title, path: n.path, summary: n.summary, markdown, updatedAt: n.updatedAt.toISOString() });
         await walk(n.children);
       }
     };

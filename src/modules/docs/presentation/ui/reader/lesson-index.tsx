@@ -99,6 +99,7 @@ export function SubjectPreview({ owner }: { owner: boolean }) {
 }
 
 export function LessonIndex({ owner }: { owner: boolean }) {
+  const router = useRouter();
   const tree = useContext(NotebookTree);
   const index = useMemo(() => collectPages(tree), [tree]);
   const params = useSearchParams();
@@ -118,14 +119,16 @@ export function LessonIndex({ owner }: { owner: boolean }) {
     {owner && <p><Link href="/studio">Open Studio</Link> to write the first one.</p>}
   </div>;
 
+  function address(subject: string, byDate: boolean, number = 1) {
+    const query = new URLSearchParams();
+    if (subject) query.set("subject", subject);
+    if (byDate) query.set("order", "latest");
+    if (number > 1) query.set("page", String(number));
+    return "/lessons" + (query.size ? "?" + query : "");
+  }
+
   function change(subject: string, byDate: boolean, number = 1) {
-    const url = new URL(window.location.href);
-    for (const [key, value] of Object.entries({ subject, order: byDate ? "latest" : "", page: number > 1 ? String(number) : "" })) {
-      if (value) url.searchParams.set(key, value);
-      else url.searchParams.delete(key);
-    }
-    url.hash = "";
-    if (url.href !== window.location.href) window.history.pushState(null, "", url);
+    router.push(address(subject, byDate, number), { scroll: false });
     if (number !== page || (heading.current?.getBoundingClientRect().top ?? 0) < 70) {
       heading.current?.scrollIntoView({ block: "start" });
       heading.current?.focus({ preventScroll: true });
@@ -164,9 +167,9 @@ export function LessonIndex({ owner }: { owner: boolean }) {
         ))}
       </ul>
       {pages > 1 && <nav className={styles.paging} aria-label="Notebook pages">
-        <button disabled={page === 1} onClick={() => change(selected, latest, page - 1)}>Previous</button>
+        {page === 1 ? <button disabled>Previous</button> : <Link rel="prev" href={address(selected, latest, page - 1)}>Previous</Link>}
         <span role="status">Page {page} of {pages}</span>
-        <button disabled={page === pages} onClick={() => change(selected, latest, page + 1)}>Next</button>
+        {page === pages ? <button disabled>Next</button> : <Link rel="next" href={address(selected, latest, page + 1)}>Next</Link>}
       </nav>}
     </section>
 

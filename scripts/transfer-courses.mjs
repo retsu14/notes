@@ -197,19 +197,19 @@ async function transfer(db, source, preview, files) {
   });
 }
 
-async function ask(message, hidden = false) {
+export async function readProductionUrl(input = process.stdin, output = process.stderr) {
   const discard = new Writable({ write(_chunk, _encoding, done) { done(); } });
   const rl = createInterface({
-    input: process.stdin, output: hidden ? discard : process.stderr, terminal: true, historySize: 0,
+    input, output: discard, terminal: true, historySize: 0,
   });
   const cancel = new AbortController();
   rl.once("SIGINT", () => cancel.abort());
-  process.stderr.write(message);
+  output.write("Enter starts migrations and copies IM1 and IM2 with all revisions. Ctrl+C cancels before submission.\nProduction Neon URL (hidden): ");
   try {
     return (await rl.question("", { signal: cancel.signal })).trim();
   } finally {
     rl.close();
-    if (hidden) process.stderr.write("\n");
+    output.write("\n");
   }
 }
 
@@ -217,7 +217,11 @@ async function main() {
   if (!process.stdin.isTTY || !process.stderr.isTTY) throw new TransferError("Use an interactive Docker terminal.");
   const env = parseEnv(readFileSync("/run/development.env", "utf8"));
   const { hostname } = JSON.parse(readFileSync("/run/development.json", "utf8"));
-  const url = await ask("Production Neon URL (hidden): ", true);
+  const url = await readProductionUrl();
+  if (!url) {
+    console.log("No URL supplied. Nothing written.");
+    return;
+  }
   const { source, production } = connections(env.DATABASE_URL, hostname, url);
   console.log("Development:", source.host, "Production:", production.host);
   const dev = new pg.Client(source);
@@ -240,11 +244,7 @@ async function main() {
       console.log("Both courses already match. Nothing written.");
       return;
     }
-    console.log("Check the branch in Neon. Published pages will be public immediately.");
-    if (await ask("Type the production endpoint ID " + endpoint(production.host) + " to apply pending migrations and copy both courses: ") !== endpoint(production.host)) {
-      console.log("Cancelled. Nothing written.");
-      return;
-    }
+    console.log("Applying pending migrations and copying both courses…");
     await transfer(prod, data, preview, files);
     console.log("Both courses and their revision histories verified and committed.");
   } finally {
@@ -256,7 +256,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   main().catch(error => {
     console.error(error instanceof TransferError ? error.message :
       error.code === "23505" ? "A page, slug or revision already exists. No rows were replaced." :
-      "Transfer failed. Check endpoints, schema and permissions. Review the preview before retrying.");
+      "Transfer failed. Check endpoints, schema, permissions and destination data before retrying.");
     process.exitCode = 1;
   });
 }

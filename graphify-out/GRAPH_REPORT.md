@@ -1,120 +1,126 @@
-# Graph Report - notes  (2026-12-28)
+# Graph Report - notes  (2026-12-29)
 
 ## Corpus Check
-- 239 files · ~93,289 words
+- 250 files · ~96,548 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 4, .example 3, .ico 1)
 
 ## Summary
-- 1264 nodes · 3130 edges · 82 communities (55 shown, 27 thin omitted)
+- 1300 nodes · 3246 edges · 88 communities (61 shown, 27 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 71 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `07fbb1ec`
+- Built from commit: `dc287032`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- studio/layout.tsx
+- react
 - Dev Docker Compose
 - notes-panel.tsx
-- domain/errors.ts
-- Agent Setup & Architecture Docs
-- ValueObject
-- studio/api.ts
+- [...slug]/page.tsx
+- Agent setup README (2026-12-21)
+- page.ts
+- makeDocsDeps
 - auth/auth.ts
 - AGENTS.md Operating Guide
-- docs/page.tsx
+- dependencies
 - page.ts
 - package.json
 - TypeScript Config
-- dependencies
-- .field
-- npm Scripts
-- ESLint Layer Rules
-- seed-docs.ts
 - transfer-courses.mjs
-- Boilerplate README
+- slug.ts
+- npm Scripts
+- PageRevision
+- docs-frame.tsx
+- health.ts
+- running-notebook.md
 - createDocsController
 - container.ts
 - docsControllers
-- page.ts
+- DocsDeps
 - page-editor.tsx
 - lesson-catalog/README.md
 - dto.ts
 - blocks.ts
-- .execute
-- docs-frame.tsx
-- http.ts
-- authoring.ts
-- InMemoryNoteRepository
+- docs/application/testing/in-memory.ts
+- lessons/page.tsx
+- next
+- dto.ts
+- docs/layout.tsx
 - Docs CMS (dynamic documentation site)
-- drizzle-docs-repositories.ts
-- Note
+- DrizzleUserDirectory
+- FeedbackRepository
 - block-editor.tsx
 - notebook-home/README.md
 - handlePublic
-- NoteDto
-- note.ts
-- composition/auth.ts
+- drizzle-docs-repositories.ts
+- use-cases.ts
+- eslint.config.mjs
 - Docs CMS: six design mockups (Phase 1)
-- notes.controller.ts
-- fonts.ts
-- notes/[id]/route.ts
+- pages/[id]/route.ts
+- drizzle-docs-repositories.int.test.ts
+- docs/page.tsx
 - teaching-notebook/README.md
 - @tanstack/react-query
-- createNotesController
+- subject.tsx
 - studio-organizer/README.md
-- problem.ts
+- domain/errors.ts
 - Public library and Studio
-- authoring.ts
-- open-book.tsx
+- notebook-seo/README.md
+- ADR 0001: Clean Architecture + DDD, API-first
+- Architecture: Clean Architecture + DDD
 - handler.ts
 - drag-and-discovery/README.md
 - course-import/README.md
 - lesson-layout/README.md
 - admin-panels.tsx
 - php-foundations/README.md
-- auth.schema.ts
-- use-cases.ts
+- types.ts
+- deps.ts
 - scroll-controls/README.md
-- SiteSettings
+- admin.ts
 - start
 - docs.controller.ts
 - subject-search/README.md
-- getCurrentActor
+- notes.controller.ts
+- PageManager
 - studio-owl/README.md
 - vitest
 - night-reader/README.md
+- InProcessEventPublisher
 - subject-navigation/README.md
-- DomainEvent
-- HandlerDeps
-- course-transfer/README.md
+- notes/[id]/route.ts
+- Architecture skeleton README (2026-12-21)
+- Public lessons and private Studio
+- Public lessons and notes
+- [...all]/route.ts
+- README (create-next-app boilerplate)
 - teaching-courses/README.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `Actor` - 42 edges
+1. `Actor` - 43 edges
 2. `build()` - 42 edges
 3. `DocsDeps` - 41 edges
 4. `Page` - 31 edges
-5. `react` - 28 edges
+5. `react` - 29 edges
 6. `Note` - 27 edges
 7. `UseCase` - 27 edges
-8. `PageId` - 26 edges
-9. `ValidationError` - 26 edges
-10. `NotFoundError` - 23 edges
+8. `next` - 27 edges
+9. `PageId` - 26 edges
+10. `ValidationError` - 26 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Cause of a bug found on the way` --references--> `blocksToMarkdown()`  [INFERRED]
   docs/2026-12-21/docs-cms/README.md → src/modules/docs/domain/blocks.ts
 - `Hard rules (ask before delete, git, secrets)` --semantically_similar_to--> `Guardrails`  [INFERRED] [semantically similar]
   AGENTS.md → docs/agents/guardrails.md
-- `body()` --calls--> `markdownToBlocks()`  [EXTRACTED]
-  scripts/seed-docs.ts → src/modules/docs/domain/markdown-import.ts
 - `Agent roles and model tiers` --references--> `planner agent`  [EXTRACTED]
   AGENTS.md → .claude/agents/planner.md
 - `debugger agent` --conceptually_related_to--> `Next.js agent rules block (read bundled docs)`  [INFERRED]
+  .claude/agents/debugger.md → AGENTS.md
+- `debugger agent` --conceptually_related_to--> `Skill router`  [INFERRED]
   .claude/agents/debugger.md → AGENTS.md
 
 ## Import Cycles
@@ -126,50 +132,50 @@
 - **Agent safety rules set** — agents_hard_rules, docs_agents_guardrails, docs_agents_guardrails_subagent_safety_block, docs_agents_guardrails_delete_policy, docs_agents_guardrails_database_rule [INFERRED 0.85]
 - **Clean Architecture layering decisions** — docs_architecture_readme_layers, docs_architecture_readme_dependency_rule, docs_architecture_readme_composition_root, docs_architecture_adr_0001_clean_architecture_ddd_module_per_context [INFERRED 0.85]
 
-## Communities (82 total, 27 thin omitted)
+## Communities (88 total, 27 thin omitted)
 
-### Community 0 - "studio/layout.tsx"
-Cohesion: 0.40
-Nodes (3): metadata, StudioLayout(), StudioShell()
+### Community 0 - "react"
+Cohesion: 0.18
+Nodes (7): react, @tanstack/react-query, metadata, StudioLayout(), OpenBook(), StudioShell(), authClient
 
 ### Community 1 - "Dev Docker Compose"
 Cohesion: 0.05
 Nodes (42): build, env_file, environment, healthcheck, image, init, ports, restart (+34 more)
 
 ### Community 2 - "notes-panel.tsx"
+Cohesion: 0.14
+Nodes (18): metadata, NotesTracer(), ApiError, notesApi, Problem, request(), RFC-9457, errorText() (+10 more)
+
+### Community 3 - "[...slug]/page.tsx"
+Cohesion: 0.16
+Nodes (17): Article(), DocsPage(), generateMetadata(), GET(), getArticle(), getPublicArticle, readArticle(), blocksToText() (+9 more)
+
+### Community 4 - "Agent setup README (2026-12-21)"
+Cohesion: 0.23
+Nodes (10): Agent setup README (2026-12-21), AGENTS.md skill router and agent roles, Claude subagents (planner, implementer, reviewer, tester, debugger), Vendored skills in .agents/skills (7, pinned in skills-lock.json), Heuristics: decision rules, Which skill to use, Rollback levels, SOP: standard steps per task type (+2 more)
+
+### Community 5 - "page.ts"
 Cohesion: 0.15
-Nodes (17): NotesTracer(), ApiError, notesApi, Problem, request(), RFC-9457, errorText(), NotesPanel() (+9 more)
+Nodes (17): cleanSummary(), cleanTitle(), cleanVisibility(), PageCreated, PageDeleted, PagePublished, PageUpdated, PageId (+9 more)
 
-### Community 3 - "domain/errors.ts"
-Cohesion: 0.15
-Nodes (10): DEFAULT_SETTINGS, MAX_LINKS, parseSettings(), text(), ForbiddenError, AppError, ConflictError, NotFoundError (+2 more)
-
-### Community 4 - "Agent Setup & Architecture Docs"
-Cohesion: 0.05
-Nodes (43): Agent setup README (2026-12-21), AGENTS.md skill router and agent roles, Claude subagents (planner, implementer, reviewer, tester, debugger), Vendored skills in .agents/skills (7, pinned in skills-lock.json), Architecture skeleton README (2026-12-21), Better Auth, Docker setup (copied from expense-tracker), Dev and production env files (+35 more)
-
-### Community 5 - "ValueObject"
-Cohesion: 0.15
-Nodes (5): Body, BODY_MAX, Title, TITLE_MAX, ValueObject
-
-### Community 6 - "studio/api.ts"
-Cohesion: 0.25
-Nodes (6): UserDto, ApiError, PageEdit, Problem, request(), studioApi
+### Community 6 - "makeDocsDeps"
+Cohesion: 0.19
+Nodes (7): deps(), makeDocsDeps(), FixedClock, makeDeps(), PassthroughTransaction, RecordingPublisher, SequenceIds
 
 ### Community 7 - "auth/auth.ts"
-Cohesion: 0.18
-Nodes (15): server-only, sitemap(), getSiteOrigin(), Auth, createAuth(), getActorFromHeaders(), getActorFromRequest(), getAuth() (+7 more)
+Cohesion: 0.21
+Nodes (13): server-only, Auth, createAuth(), getActorFromHeaders(), getActorFromRequest(), getAuth(), globalForAuth, sessionActor() (+5 more)
 
 ### Community 8 - "AGENTS.md Operating Guide"
 Cohesion: 0.16
 Nodes (19): Notes agent operating guide (AGENTS.md), Agent roles and model tiers, Next.js agent rules block (read bundled docs), src/modules/notes tracer-bullet example, Skill router, Workflow and definition of done, debugger agent, implementer agent (+11 more)
 
-### Community 9 - "docs/page.tsx"
-Cohesion: 0.33
-Nodes (5): challengePages(), visit(), question(), NightOwl(), Discovery()
+### Community 9 - "dependencies"
+Cohesion: 0.15
+Nodes (13): dependencies, better-auth@^1.7.31, drizzle-orm@^0.45.4, @neondatabase/serverless@^1.2.2, next@16.5.3, react@19.3.1, react-dom@19.3.1, server-only@^0.0.1 (+5 more)
 
 ### Community 10 - "page.ts"
-Cohesion: 0.07
+Cohesion: 0.08
 Nodes (5): InMemoryPages, Page, PageRepository, DrizzlePageRepository, toPage()
 
 ### Community 11 - "package.json"
@@ -180,193 +186,217 @@ Nodes (22): devDependencies, drizzle-kit@^0.31.11, tailwindcss@4.3.3, @tailwindc
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
-### Community 13 - "dependencies"
-Cohesion: 0.14
-Nodes (14): dependencies, better-auth@^1.7.31, drizzle-orm@^0.45.4, @neondatabase/serverless@^1.2.2, next@16.5.3, pg@^8.23.1, react@19.3.1, react-dom@19.3.1 (+6 more)
+### Community 13 - "transfer-courses.mjs"
+Cohesion: 0.08
+Nodes (39): pg@^8.23.1, zod@^4.6.7, better-auth, pg, zod, start(), main(), ownerSql() (+31 more)
 
-### Community 14 - ".field"
-Cohesion: 0.27
-Nodes (7): blocksToText(), parseBlocks(), walk(), sample, cleanSummary(), cleanTitle(), cleanVisibility()
+### Community 14 - "slug.ts"
+Cohesion: 0.17
+Nodes (6): RESERVED, Slug, SLUG_MAX, BODY_MAX, TITLE_MAX, ValueObject
 
 ### Community 15 - "npm Scripts"
 Cohesion: 0.17
 Nodes (12): scripts, build, db:generate, db:migrate, db:studio, db:up, dev, lint (+4 more)
 
-### Community 16 - "ESLint Layer Rules"
-Cohesion: 0.22
-Nodes (7): architecture, eslintConfig, FRAMEWORKS, eslint@^10, eslint-config-next@16.5.3, eslint, eslint-config-next
+### Community 16 - "PageRevision"
+Cohesion: 0.17
+Nodes (5): CourseWriter, InMemoryRevisions, PageRevision, RevisionRepository, DrizzleRevisionRepository
 
-### Community 17 - "seed-docs.ts"
-Cohesion: 0.06
-Nodes (23): drizzle-orm, actor, add(), body(), create, ctx, deps, main() (+15 more)
+### Community 17 - "docs-frame.tsx"
+Cohesion: 0.16
+Nodes (17): SearchResultDto, NavLink, NotebookMark(), BackToTop(), Brand(), containsPath(), DocsFrame(), FrameProps (+9 more)
 
-### Community 18 - "transfer-courses.mjs"
-Cohesion: 0.09
-Nodes (34): better-auth, pg, start(), insertOwner(), main(), provision(), target(), main() (+26 more)
+### Community 18 - "health.ts"
+Cohesion: 0.70
+Nodes (3): GET(), reportError(), checkHealth()
+
+### Community 19 - "running-notebook.md"
+Cohesion: 0.18
+Nodes (8): Copy the IM1 and IM2 Studio snapshot, Studio owner SQL and reader navigation, Checks, Copy IM1 and IM2 from development, Create the first production Studio owner, Production setup, Run locally with Docker, Running Notebook
 
 ### Community 22 - "createDocsController"
-Cohesion: 0.20
-Nodes (11): createDocsController(), changeRole(), changeStatus(), createPage(), movePage(), updatePage(), updateSettings(), create() (+3 more)
+Cohesion: 0.18
+Nodes (12): createDocsController(), changeRole(), changeStatus(), createPage(), movePage(), updatePage(), updateSettings(), segmentsOf() (+4 more)
 
 ### Community 23 - "container.ts"
 Cohesion: 0.06
-Nodes (49): build(), Container, globalForContainer, ChangeUserRole, ListUsers, UpdateSiteSettings, ChangePageStatus, CreatePage (+41 more)
+Nodes (71): add(), main(), build(), Container, globalForContainer, ChangeUserRole, ListUsers, UpdateSiteSettings (+63 more)
 
 ### Community 24 - "docsControllers"
-Cohesion: 0.11
-Nodes (15): GET, POST, POST, GET, GET, DELETE, GET, PATCH (+7 more)
-
-### Community 25 - "page.ts"
 Cohesion: 0.12
-Nodes (22): available(), Bundle, CourseWriter, PageCreated, PageDeleted, PagePublished, PageUpdated, PageId (+14 more)
+Nodes (14): POST, POST, GET, GET, POST, GET, POST, PATCH (+6 more)
 
 ### Community 26 - "page-editor.tsx"
-Cohesion: 0.14
-Nodes (16): nextConfig, next, react, EditPage(), instant, BlockEditor, Editor(), PageEditor() (+8 more)
+Cohesion: 0.24
+Nodes (12): EditPage(), instant, BlockEditor, Editor(), PageEditor(), Save, Inner(), Icon() (+4 more)
 
 ### Community 28 - "dto.ts"
-Cohesion: 0.14
-Nodes (19): NavDto, placement(), [math, algebra, x, y, geometry, art, paint, note], OrganizeDialog(), Task, destinations(), draft(), Kind (+11 more)
+Cohesion: 0.16
+Nodes (19): NavDto, slugify(), placement(), [math, algebra, x, y, geometry, art, paint, note], OrganizeDialog(), Task, destinations(), draft() (+11 more)
 
 ### Community 29 - "blocks.ts"
 Cohesion: 0.06
-Nodes (41): Cause of a bug found on the way, Dynamic documentation site (CMS), Not verified, SQL and deploy notes, Verification (2026-12-21), Verified later the same day (Docker app on :3000, fresh local DB), What was asked, What was built (+33 more)
+Nodes (40): Cause of a bug found on the way, Dynamic documentation site (CMS), Not verified, SQL and deploy notes, Verification (2026-12-21), Verified later the same day (Docker app on :3000, fresh local DB), What was asked, What was built (+32 more)
 
-### Community 30 - ".execute"
-Cohesion: 0.24
-Nodes (8): loadPage(), revisionOf(), slugTaken(), uniqueSlug(), requireAdmin(), toPageDto(), pathSegments(), parseRole()
+### Community 30 - "docs/application/testing/in-memory.ts"
+Cohesion: 0.22
+Nodes (6): InMemorySearch, InMemorySettings, PageSearch, SearchHit, SettingsRepository, SiteSettings
 
-### Community 31 - "docs-frame.tsx"
-Cohesion: 0.05
-Nodes (55): Chrome(), DocsLayout(), DocsHome(), metadata, Notebook(), Article(), DocsPage(), Catalog() (+47 more)
+### Community 31 - "lessons/page.tsx"
+Cohesion: 0.17
+Nodes (19): Catalog(), catalogInfo, generateMetadata(), LessonsPage(), JsonLd(), metadataFor(), CoverArt(), coverFor() (+11 more)
 
-### Community 32 - "http.ts"
-Cohesion: 0.23
-Nodes (10): GET(), GET(), GET(), getContainer(), reportError(), checkHealth(), docsLazy(), docsPublicLazy() (+2 more)
+### Community 32 - "next"
+Cohesion: 0.16
+Nodes (11): nextConfig, next, GET(), GET(), home, library, origin, Publication (+3 more)
 
-### Community 33 - "authoring.ts"
+### Community 33 - "dto.ts"
+Cohesion: 0.36
+Nodes (8): PageDto, Block, PageSnapshot, PageStatus, bySiblingOrder(), PageNode, TreeNode, Visibility
+
+### Community 34 - "docs/layout.tsx"
 Cohesion: 0.19
-Nodes (12): readingSource(), PageViewDto, toNavDto(), PublicDocEntry, viewerOf(), buildTree(), neighbours(), walk() (+4 more)
-
-### Community 34 - "InMemoryNoteRepository"
-Cohesion: 0.24
-Nodes (3): InMemoryNoteRepository, make(), make()
+Nodes (9): Chrome(), DocsLayout(), importCourse(), instant, getCurrentActor, body, code, fontClasses (+1 more)
 
 ### Community 35 - "Docs CMS (dynamic documentation site)"
 Cohesion: 0.14
 Nodes (13): 10. SQL + deploy, 11. Not verified, 12. Read order, 1. Goal, 2. Owner's rules, 3. Where, 4. Current state (2026-12-21), 5. Done (+5 more)
 
-### Community 36 - "drizzle-docs-repositories.ts"
-Cohesion: 0.09
-Nodes (17): InMemoryFeedback, InMemorySearch, InMemoryUsers, DirectoryUser, FeedbackEntry, FeedbackRepository, PageSearch, RevisionRepository (+9 more)
-
-### Community 37 - "Note"
-Cohesion: 0.16
-Nodes (4): Note, NoteRepository, DrizzleNoteRepository, toDomain()
+### Community 37 - "FeedbackRepository"
+Cohesion: 0.33
+Nodes (3): InMemoryFeedback, FeedbackEntry, FeedbackRepository
 
 ### Community 38 - "block-editor.tsx"
 Cohesion: 0.18
 Nodes (9): @blocknote/core@^0.58.0, @blocknote/mantine@^0.58.0, @blocknote/react@^0.58.0, @blocknote/core, @blocknote/mantine, @blocknote/react, createCallout, KINDS (+1 more)
 
 ### Community 41 - "handlePublic"
-Cohesion: 0.14
-Nodes (8): POST, GET, GET, GET, GET, PUT, GET, handlePublic
+Cohesion: 0.16
+Nodes (10): POST, GET, GET, GET, GET, GET, PUT, GET (+2 more)
 
-### Community 43 - "note.ts"
-Cohesion: 0.23
-Nodes (11): loadOwnedNote(), NoteCreated, NoteDeleted, NoteUpdated, NoteId, noteId(), NoteSnapshot, id (+3 more)
+### Community 42 - "drizzle-docs-repositories.ts"
+Cohesion: 0.20
+Nodes (10): docsFeedback, docsPageRevisions, docsPages, docsSettings, escapeLike(), PageRow, account, session (+2 more)
 
-### Community 44 - "composition/auth.ts"
-Cohesion: 0.50
-Nodes (3): GET, POST, authHandlers
+### Community 43 - "use-cases.ts"
+Cohesion: 0.06
+Nodes (30): drizzle-orm, loadOwnedNote(), NoteDto, toNoteDto(), InMemoryNoteRepository, Body, NoteCreated, NoteDeleted (+22 more)
+
+### Community 44 - "eslint.config.mjs"
+Cohesion: 0.22
+Nodes (7): architecture, eslintConfig, FRAMEWORKS, eslint@^10, eslint-config-next@16.5.3, eslint, eslint-config-next
 
 ### Community 45 - "Docs CMS: six design mockups (Phase 1)"
 Cohesion: 0.22
 Nodes (8): Asked, Benchmark (web research; mostly vendor blogs, so opinion), Decisions (owner, 2026-12-21), Docs CMS: six design mockups (Phase 1), Not verified, Phase 2 (after the pick), Verification, What changed
 
-### Community 47 - "notes.controller.ts"
-Cohesion: 0.31
-Nodes (6): zod@^4.6.7, zod, NotesUseCases, createNoteBody, updateNoteBody, Controller
+### Community 47 - "pages/[id]/route.ts"
+Cohesion: 0.50
+Nodes (3): DELETE, GET, PATCH
 
-### Community 48 - "fonts.ts"
-Cohesion: 0.40
-Nodes (4): body, code, fontClasses, ui
+### Community 48 - "drizzle-docs-repositories.int.test.ts"
+Cohesion: 0.08
+Nodes (18): actor, create, ctx, deps, publish, DrizzleCourseWriter, DrizzleFeedbackRepository, DrizzlePageSearch (+10 more)
 
-### Community 49 - "notes/[id]/route.ts"
-Cohesion: 0.25
-Nodes (6): DELETE, GET, PATCH, GET, POST, notesControllers
+### Community 49 - "docs/page.tsx"
+Cohesion: 0.35
+Nodes (9): DocsHome(), metadata, Notebook(), FrameSkeleton(), LessonSkeleton(), LibrarySkeleton(), Lines(), RouteSkeleton() (+1 more)
 
 ### Community 51 - "@tanstack/react-query"
-Cohesion: 0.32
-Nodes (5): geistMono, geistSans, metadata, RootLayout(), Providers()
+Cohesion: 0.29
+Nodes (6): geistMono, geistSans, metadata, RootLayout(), viewport, Providers()
 
-### Community 55 - "problem.ts"
-Cohesion: 0.33
-Nodes (6): ErrorKind, ValidationIssue, ProblemDetails, STATUS, TITLE, RFC-9457
+### Community 52 - "subject.tsx"
+Cohesion: 0.29
+Nodes (6): DEFAULT_SETTINGS, challengePages(), visit(), question(), NightOwl(), Discovery()
+
+### Community 55 - "domain/errors.ts"
+Cohesion: 0.22
+Nodes (10): MAX_LINKS, parseSettings(), text(), ErrorKind, ValidationError, ValidationIssue, ProblemDetails, STATUS (+2 more)
 
 ### Community 56 - "Public library and Studio"
 Cohesion: 0.50
 Nodes (3): Evidence, Public library and Studio, Recovery
 
-### Community 58 - "authoring.ts"
-Cohesion: 0.15
-Nodes (19): PageDto, toRevisionDto(), InMemoryRevisions, canSee(), isAdminViewer(), Viewer, Block, Heading (+11 more)
+### Community 58 - "ADR 0001: Clean Architecture + DDD, API-first"
+Cohesion: 0.20
+Nodes (6): notes module (removable tracer bullet), ADR 0001: Clean Architecture + DDD, API-first, Drizzle ORM persistence behind repository interfaces, Composition root (src/composition/container.ts), Layers: domain, application, infrastructure, presentation, REST request flow (route, handle, controller, use case)
+
+### Community 59 - "Architecture: Clean Architecture + DDD"
+Cohesion: 0.27
+Nodes (8): Runbooks, Database runbook (local Docker only, Neon off-limits to agents), Architecture: Clean Architecture + DDD, Aggregate as consistency boundary, Client state split: TanStack Query vs Zustand, Database safety (local Docker only), Typed AppErrors mapped to problem+json (RFC 9457), Context: architecture skeleton for notes
 
 ### Community 60 - "handler.ts"
-Cohesion: 0.18
-Nodes (13): UnauthorizedError, createHandler(), createHandlers(), wrap(), HttpContext, HttpResult, isFrameworkSignal(), PublicController (+5 more)
+Cohesion: 0.12
+Nodes (17): ForbiddenError, UnauthorizedError, AppError, createHandler(), createHandlers(), wrap(), HandlerDeps, HttpContext (+9 more)
 
 ### Community 65 - "admin-panels.tsx"
-Cohesion: 0.22
-Nodes (9): @tanstack/react-query, instant, SettingsPage(), instant, UsersPage(), ROLE_HELP, SettingsEditor(), SettingsForm() (+1 more)
+Cohesion: 0.13
+Nodes (14): instant, SettingsPage(), instant, UsersPage(), UserDto, ROLE_HELP, SettingsEditor(), SettingsForm() (+6 more)
 
-### Community 67 - "auth.schema.ts"
-Cohesion: 0.50
-Nodes (3): account, session, verification
+### Community 67 - "types.ts"
+Cohesion: 0.29
+Nodes (5): im1Walkthroughs, im2Walkthroughs, Course, Lesson, semesters
 
-### Community 68 - "use-cases.ts"
+### Community 68 - "deps.ts"
+Cohesion: 0.33
+Nodes (6): NoteDeps, Clock, EventPublisher, IdGenerator, TransactionManager, Handler
+
+### Community 70 - "admin.ts"
 Cohesion: 0.16
-Nodes (13): deps(), makeDocsDeps(), FixedClock, makeDeps(), PassthroughTransaction, RecordingPublisher, SequenceIds, NoteDeps (+5 more)
-
-### Community 70 - "SiteSettings"
-Cohesion: 0.24
-Nodes (4): InMemorySettings, SettingsRepository, SiteSettings, DrizzleSettingsRepository
+Nodes (10): canSee(), isAdminViewer(), Viewer, visible(), DirectoryUser, isAdmin(), parseRole(), Role (+2 more)
 
 ### Community 71 - "start"
 Cohesion: 0.57
 Nodes (7): start(), draw(), finish(), key(), locate(), move(), stop()
 
 ### Community 72 - "docs.controller.ts"
-Cohesion: 0.21
-Nodes (15): CreatePageInput, UpdatePageInput, RevisionDto, SearchInput, DocsUseCases, segmentsOf(), content, createPageBody (+7 more)
+Cohesion: 0.20
+Nodes (16): CreatePageInput, UpdatePageInput, PageViewDto, RevisionDto, SearchInput, Heading, DocsUseCases, content (+8 more)
 
-### Community 75 - "getCurrentActor"
+### Community 74 - "notes.controller.ts"
+Cohesion: 0.24
+Nodes (5): createNotesController(), NotesUseCases, createNoteBody, updateNoteBody, Controller
+
+### Community 81 - "notes/[id]/route.ts"
+Cohesion: 0.25
+Nodes (6): DELETE, GET, PATCH, GET, POST, notesControllers
+
+### Community 82 - "Architecture skeleton README (2026-12-21)"
+Cohesion: 0.33
+Nodes (7): Architecture skeleton README (2026-12-21), Better Auth, Docker setup (copied from expense-tracker), Dev and production env files, Neon deploy notes (owner migrates), Shared kernel src/shared, Environments and Docker runbook
+
+### Community 83 - "Public lessons and private Studio"
+Cohesion: 0.29
+Nodes (7): Docker database selection, One-command development setup, Owner setup, Private setup on a new Neon development branch, Public lessons and private Studio, Recovery, Verification
+
+### Community 84 - "Public lessons and notes"
+Cohesion: 0.40
+Nodes (5): Approaches, Approved visual revision, Public lessons and notes, Reader and Studio, Stages and recovery
+
+### Community 85 - "[...all]/route.ts"
 Cohesion: 0.50
-Nodes (4): importCourse(), instant, StudioHome(), getCurrentActor
-
-### Community 83 - "DomainEvent"
-Cohesion: 0.21
-Nodes (4): DomainEvent, AggregateRoot, Entity, InProcessEventPublisher
+Nodes (3): GET, POST, authHandlers
 
 ## Knowledge Gaps
 - **16 isolated node(s):** `RFC-9457`, `RFC-9457`, `README (create-next-app boilerplate)`, `Claude subagents (planner, implementer, reviewer, tester, debugger)`, `Better Auth` (+11 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 402 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 410 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **27 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `drizzle-orm` connect `seed-docs.ts` to `http.ts`, `auth.schema.ts`, `drizzle-docs-repositories.ts`, `package.json`, `dependencies`, `transfer-courses.mjs`, `page.ts`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+- **Why does `drizzle-orm` connect `use-cases.ts` to `dependencies`, `drizzle-docs-repositories.ts`, `package.json`, `transfer-courses.mjs`, `drizzle-docs-repositories.int.test.ts`, `health.ts`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `build()` (e.g. with `reportError()` and `coursePages()`) actually correct?**
   _`build()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-9457`, `RFC-9457`, `README (create-next-app boilerplate)` to the rest of the system?**
   _16 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Dev Docker Compose` be split into smaller, more focused modules?**
   _Cohesion score 0.048726467331118496 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `page-editor.tsx` to `studio/layout.tsx`, `admin-panels.tsx`, `block-editor.tsx`, `auth/auth.ts`, `docs/page.tsx`, `package.json`, `dependencies`, `@tanstack/react-query`, `open-book.tsx`, `dto.ts`, `blocks.ts`, `docs-frame.tsx`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
-- **Should `domain/errors.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.14855072463768115 - nodes in this community are weakly interconnected._
-- **Why does `vitest` connect `vitest` to `authoring.ts`, `domain/errors.ts`, `auth/auth.ts`, `docs/page.tsx`, `package.json`, `note.ts`, `.field`, `seed-docs.ts`, `container.ts`, `page.ts`, `dto.ts`, `blocks.ts`, `docs-frame.tsx`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+- **Why does `vitest` connect `vitest` to `next`, `page.ts`, `auth/auth.ts`, `package.json`, `use-cases.ts`, `handler.ts`, `drizzle-docs-repositories.int.test.ts`, `subject.tsx`, `domain/errors.ts`, `container.ts`, `dto.ts`, `blocks.ts`, `lessons/page.tsx`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Should `notes-panel.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.14333333333333334 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `admin-panels.tsx`, `docs/layout.tsx`, `[...slug]/page.tsx`, `block-editor.tsx`, `dependencies`, `package.json`, `docs/page.tsx`, `docs-frame.tsx`, `subject.tsx`, `page-editor.tsx`, `dto.ts`, `blocks.ts`, `lessons/page.tsx`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._

@@ -80,10 +80,11 @@ kbd { font: 12px var(--font-code), monospace; border: 1px solid currentColor; bo
 .nav-row a { flex: 1; padding: 10px 12px; line-height: 1.35; }
 .nav-row:hover, .docs-side .icon-btn:hover { background: var(--paper); color: var(--text); }
 .nav-row:has([aria-current="page"]) { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--accent) 19%, transparent); box-shadow: inset 3px 0 var(--accent); }
-.nav-row a[data-hidden="true"] { font-style: italic; }
-.nav-toggle { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer; }
-.nav-toggle:hover { color: var(--text); background: var(--rule); border-radius: 6px; }
-.nav-toggle svg { transition: transform .12s; }
+.nav-row a[data-hidden="true"], .nav-toggle[data-hidden="true"] { font-style: italic; }
+.nav-toggle { width: 100%; min-height: 44px; padding-right: 11px; border: 0; background: none; text-align: left; cursor: pointer; }
+.nav-toggle span { flex: 1; min-width: 0; padding: 12px 9px; line-height: 1.35; overflow-wrap: anywhere; }
+.nav-toggle svg { flex: none; transition: transform .12s; }
+.nav-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
 .side-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); }
 .side-foot a:hover { color: var(--text); text-decoration: underline; }
 .side-foot .grow { flex: 1; }

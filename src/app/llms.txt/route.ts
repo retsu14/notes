@@ -1,8 +1,10 @@
 import { getContainer } from "@/composition/container";
+import { origin } from "../_seo";
+import { connection } from "next/server";
 
 /** Index of the public pages for AI tools (https://llmstxt.org). Public pages only. */
-export async function GET(request: Request) {
-  const origin = new URL(request.url).origin;
+export async function GET() {
+  await connection();
   const { docs } = getContainer();
   const [settings, pages] = await Promise.all([docs.settings.execute(undefined, null), docs.exportPublic.execute({ withMarkdown: false })]);
   const lines = [`# ${settings.title}`, "", settings.tagline ? `> ${settings.tagline}` : "", "", "## Pages", ""];

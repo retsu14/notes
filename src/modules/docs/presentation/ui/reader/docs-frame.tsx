@@ -61,9 +61,16 @@ function containsPath(n: NavDto, current: string): boolean {
   return current === href || current.startsWith(href + "/");
 }
 
-function NavItems({ nodes, current, depth }: { nodes: NavDto[]; current: string; depth: number }) {
+function NavItems({ nodes, current, depth, parent }: { nodes: NavDto[]; current: string; depth: number; parent?: NavDto }) {
+  const overview = parent && `/docs/${parent.path}`;
   return (
     <ul data-depth={depth}>
+      {overview && <li>
+        <div className="nav-row">
+          <Link href={overview} aria-current={current === overview ? "page" : undefined}
+            aria-label={`Overview of ${parent.title}`}>Overview</Link>
+        </div>
+      </li>}
       {nodes.map((n) => (
         <NavItem key={n.id} node={n} current={current} depth={depth} />
       ))}
@@ -79,21 +86,23 @@ function NavItem({ node, current, depth }: { node: NavDto; current: string; dept
   const [manual, setManual] = useState<{ at: string; open: boolean } | null>(null);
   const open = manual && manual.at === current ? manual.open : hold;
   const label = node.status !== "published" ? `${node.title} (${node.status === "draft" ? "draft" : "in review"})` : node.title;
+  const hidden = node.visibility !== "public" || node.status !== "published";
+  if (!hasKids) return (
+    <li><div className="nav-row">
+      <Link href={href} aria-current={current === href ? "page" : undefined} data-hidden={hidden}>{label}</Link>
+    </div></li>
+  );
   return (
     <li>
-      <div className="nav-row">
-        <Link href={href} aria-current={current === href ? "page" : undefined} data-hidden={node.visibility !== "public" || node.status !== "published"}>
-          {label}
-        </Link>
-        {hasKids ? (
-          <button type="button" className="nav-toggle" aria-expanded={open} aria-label={`${open ? "Collapse" : "Expand"} ${node.title}`} onClick={() => setManual({ at: current, open: !open })}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true" style={{ transform: open ? "rotate(90deg)" : undefined }}>
-              <path d="m9 6 6 6-6 6" />
-            </svg>
-          </button>
-        ) : null}
-      </div>
-      {hasKids && open ? <NavItems nodes={node.children} current={current} depth={depth + 1} /> : null}
+      <button type="button" className="nav-row nav-toggle" aria-expanded={open}
+        data-hidden={hidden} data-active={hold || undefined}
+        onClick={() => setManual({ at: current, open: !open })}>
+        <span>{label}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </button>
+      {open && <NavItems nodes={node.children} current={current} depth={depth + 1} parent={node} />}
     </li>
   );
 }

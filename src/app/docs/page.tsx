@@ -5,11 +5,9 @@ import { SubjectPreview } from "@/modules/docs/presentation/ui/reader/lesson-ind
 import { LibrarySkeleton } from "@/modules/docs/presentation/ui/reader/skeletons";
 import styles from "@/modules/docs/presentation/ui/reader/library.module.css";
 import { Suspense } from "react";
+import { home, JsonLd, metadataFor } from "../_seo";
 
-export const metadata = {
-  title: "Lessons and notes",
-  description: "Try a short warm-up, then pick a subject and explore the class notebook.",
-};
+export const metadata = metadataFor(home);
 
 async function Notebook() {
   const actor = await getCurrentActor();
@@ -17,6 +15,7 @@ async function Notebook() {
   const settings = await docs.settings.execute(undefined, actor);
   return (
     <div className={styles.library}>
+      <JsonLd item={home} />
       <Discovery introduction={settings.tagline} />
       <SubjectPreview owner={actor?.role === "admin"} />
     </div>
