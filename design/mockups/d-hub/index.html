@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes Docs - Mockup D: Hub</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('hub-theme')}catch(e){}
+if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<style>
+:root{
+  --bg:#f3f7f5;--surface:#ffffff;--sunk:#e8efec;--ink:#0f2420;--muted:#51625c;--line:#cfdcd7;
+  --pri:#0a6b5d;--pri-ink:#ffffff;--pri-soft:#d9efe9;--sun:#f2b705;--sun-ink:#2b2000;
+  --deep:#0b3d3a;--deep-ink:#eafaf6;--warn:#8a5a00;--warn-bg:#fff2cf;--note-bg:#dcecf9;--note:#124a7c;
+  --ok:#0a6b5d;--bad:#a4221c;--add:#d6f3e0;--del:#fbdcd9;--focus:#0a58ca;
+  --sans:"Avenir Next","Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  --hh:64px;
+}
+[data-theme="dark"]{
+  --bg:#0b1513;--surface:#122220;--sunk:#0e1b19;--ink:#e5f1ee;--muted:#9db3ac;--line:#243b36;
+  --pri:#45d6b8;--pri-ink:#03211b;--pri-soft:#12403a;--sun:#f5c518;--sun-ink:#2b2000;
+  --deep:#0f3a36;--deep-ink:#eafaf6;--warn:#ffd36b;--warn-bg:#352a0a;--note-bg:#10273c;--note:#8cc6f5;
+  --ok:#45d6b8;--bad:#ff8f87;--add:#12382a;--del:#43201d;--focus:#7db4ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh) + 16px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden}
+a{color:var(--pri)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;background:var(--sun);color:var(--sun-ink);padding:8px 14px;z-index:200;border-radius:6px}
+.skip:focus{top:8px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* header */
+header.top{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:2px solid var(--ink)}
+.top-row{display:flex;align-items:center;gap:16px;height:var(--hh);padding:0 20px;max-width:1500px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo b{display:grid;place-items:center;width:30px;height:30px;background:var(--pri);color:var(--pri-ink);border-radius:8px 8px 8px 2px;font-size:17px}
+.tabs{display:flex;gap:2px;margin-left:8px;height:100%;overflow-x:auto;scrollbar-width:none}
+.tabs a{display:flex;align-items:center;padding:0 14px;color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current="true"]{color:var(--ink);border-bottom-color:var(--sun)}
+.spacer{flex:1}
+.hsearch{display:flex;align-items:center;gap:10px;width:min(340px,34vw);height:40px;padding:0 12px;background:var(--sunk);border:1.5px solid var(--line);border-radius:10px;color:var(--muted);text-align:left}
+.hsearch:hover{border-color:var(--pri)}
+.hsearch span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+kbd{font:600 12px var(--mono);padding:2px 6px;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:5px;background:var(--surface);color:var(--muted)}
+.ib{display:grid;place-items:center;width:40px;height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface)}
+.ib:hover{border-color:var(--pri)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1.5px solid var(--ink);border-radius:9px;background:var(--surface);font-weight:600;font-size:14px;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--sunk)}
+.btn.pri{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.sm{height:32px;padding:0 10px;font-size:13px}
+.menu-btn{display:none}
+.studio-link{white-space:nowrap}
+
+main{display:block}
+.view{display:none}
+.view.on{display:block}
+
+/* ===== HOME ===== */
+.hero{max-width:1180px;margin:0 auto;padding:72px 24px 40px}
+.hero h1{font-size:clamp(46px,9vw,104px);line-height:.92;letter-spacing:-.045em;margin:0 0 18px;font-weight:900}
+.hero h1 span{display:inline-block;background:var(--sun);color:var(--sun-ink);padding:0 .12em;transform:rotate(-1.5deg);border-radius:6px}
+.hero p.tag{font-size:clamp(18px,2.4vw,24px);color:var(--muted);max-width:30ch;margin:0 0 30px}
+.bigsearch{display:flex;align-items:center;gap:14px;width:100%;max-width:720px;height:68px;padding:0 20px;background:var(--surface);border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);font-size:19px;color:var(--muted);text-align:left}
+.bigsearch:hover{box-shadow:3px 3px 0 var(--ink);transform:translate(3px,3px)}
+.bigsearch span{flex:1}
+.bigsearch svg.i{width:24px;height:24px}
+.hints{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;color:var(--muted);font-size:14px;align-items:center}
+.hints button{border:1.5px solid var(--line);background:transparent;border-radius:99px;padding:3px 12px;font-size:14px}
+.hints button:hover{border-color:var(--pri);color:var(--pri)}
+.entries{max-width:1180px;margin:0 auto;padding:16px 24px 24px;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(150px,auto);gap:16px}
+.tile{display:flex;flex-direction:column;justify-content:flex-end;padding:22px;text-decoration:none;color:var(--ink);position:relative;overflow:hidden;background:var(--surface);border:2px solid var(--ink)}
+.tile h2{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+.tile p{margin:0;color:var(--muted);font-size:15px}
+.tile:hover{background:var(--pri-soft)}
+.t-feat{grid-column:span 3;grid-row:span 2;background:var(--deep);color:var(--deep-ink);border-radius:28px 28px 120px 28px;border-color:var(--deep)}
+.t-feat p{color:#b7d9d1;max-width:28ch}
+.t-feat h2{font-size:40px;line-height:1}
+.t-feat:hover{background:#0e4b47}
+.t-feat svg.rings{position:absolute;right:-30px;top:-30px;width:300px;height:300px}
+.t-start{grid-column:span 3;border-radius:14px;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.t-start code{font:600 15px var(--mono);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px}
+.t-guides{grid-column:span 2;border-radius:80px 14px 14px 14px;padding-left:34px}
+.t-ops{grid-column:span 1;border-radius:0;border-left-width:10px;border-left-color:var(--sun)}
+.t-ops h2{font-size:19px}
+.t-log{grid-column:span 6;flex-direction:row;align-items:center;gap:12px;min-height:0;grid-row:auto;padding:14px 22px;border-style:dashed;border-radius:99px;display:none}
+.latest{max-width:1180px;margin:0 auto;padding:24px 24px 72px}
+.latest h2{font-size:22px;margin:0 0 14px;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.strip{display:flex;gap:0;border:2px solid var(--ink);border-radius:14px;background:var(--surface);overflow:hidden}
+.strip a{flex:1;padding:16px 20px;text-decoration:none;color:var(--ink);border-right:2px solid var(--ink);min-width:0}
+.strip a:last-child{border-right:0}
+.strip a:hover{background:var(--pri-soft)}
+.strip time{display:block;font:600 13px var(--mono);color:var(--muted);margin-bottom:4px}
+.strip strong{display:block;line-height:1.3}
+
+/* ===== ARTICLE ===== */
+.doc{display:grid;grid-template-columns:272px minmax(0,1fr) 232px;max-width:1500px;margin:0 auto;align-items:start}
+.side{position:sticky;top:var(--hh);height:calc(100vh - var(--hh));overflow-y:auto;padding:24px 14px 40px 20px;border-right:1.5px solid var(--line)}
+.side h2{font-size:13px;font-weight:700;color:var(--muted);margin:18px 0 6px;padding-left:10px}
+.side h2:first-child{margin-top:0}
+.side ul{list-style:none;margin:0;padding:0}
+.side a{display:block;padding:6px 10px;color:var(--ink);text-decoration:none;border-radius:8px;font-size:15px;border-left:4px solid transparent}
+.side a:hover{background:var(--sunk)}
+.side a[aria-current="page"]{background:var(--pri-soft);font-weight:700;border-left-color:var(--pri)}
+.scrim{display:none}
+.art{padding:36px 48px 80px;min-width:0}
+.crumbs{font-size:14px;color:var(--muted);margin-bottom:10px}
+.crumbs a{color:var(--muted)}
+.art-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.art h1{font-size:clamp(32px,4.5vw,48px);letter-spacing:-.035em;line-height:1.05;margin:0 0 10px;font-weight:850;max-width:18ch}
+.actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:14px;margin:6px 0 22px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;border:1.5px solid currentColor}
+.chip.pub{color:var(--ok)}.chip.rev{color:var(--warn)}.chip.dra{color:var(--muted)}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.lead{font-size:20px;line-height:1.55;max-width:62ch;margin:0 0 8px}
+.prose{max-width:72ch}
+.prose h2{font-size:28px;letter-spacing:-.025em;margin:44px 0 10px;line-height:1.15}
+.prose h2 a{color:var(--muted);text-decoration:none;opacity:0;margin-left:6px;font-weight:400}
+.prose h2:hover a,.prose h2 a:focus{opacity:1}
+.prose p{margin:0 0 14px}
+code{font:.88em var(--mono);background:var(--sunk);padding:1px 6px;border-radius:5px}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:10px;margin:18px 0;border-left:6px solid}
+.callout.note{background:var(--note-bg);border-color:var(--note);color:var(--ink)}
+.callout.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--ink)}
+.callout b{display:block;margin-bottom:2px}
+.callout.note b{color:var(--note)}.callout.warn b{color:var(--warn)}
+.callout p{margin:0}
+.twrap{overflow-x:auto;margin:18px 0;border:2px solid var(--ink);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:480px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1.5px solid var(--line);vertical-align:top}
+th{background:var(--sunk);font-size:14px}
+tr:last-child td{border-bottom:0}
+.code{margin:18px 0;border-radius:12px;overflow:hidden;background:#0c1c19;color:#d9efe9;border:2px solid var(--ink)}
+.code-bar{display:flex;justify-content:space-between;align-items:center;background:#06100e;padding:6px 8px 0 8px;gap:8px}
+.code-tabs{display:flex;gap:2px}
+.code-tabs button{background:transparent;border:0;color:#8fb0a7;padding:8px 14px;border-bottom:3px solid transparent;font-size:14px;font-weight:600}
+.code-tabs button[aria-selected="true"]{color:#fff;border-bottom-color:var(--sun)}
+.copy{background:transparent;border:1.5px solid #3b5a53;color:#d9efe9;border-radius:7px;padding:3px 10px;font-size:13px;margin-bottom:5px;min-width:76px}
+.copy:hover{border-color:var(--sun)}
+.copy.done{background:var(--sun);color:var(--sun-ink);border-color:var(--sun)}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;font:14px/1.65 var(--mono)}
+.code pre[hidden]{display:none}
+.tk-c{color:#7fa59b}.tk-k{color:#f5c518}.tk-s{color:#7fe3cb}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.fb{margin:48px 0 20px;padding:18px 20px;border:2px dashed var(--ink);border-radius:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:72ch}
+.fb strong{margin-right:auto}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:72ch}
+.pn a{padding:14px 18px;border:2px solid var(--ink);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--surface)}
+.pn a:hover{background:var(--pri-soft)}
+.pn a small{display:block;color:var(--muted);font-size:13px}
+.pn a:last-child{text-align:right}
+.pn a strong{font-size:17px}
+.toc{position:sticky;top:calc(var(--hh) + 24px);padding:36px 20px 0 0;font-size:14px}
+.toc h2{font-size:14px;margin:0 0 8px}
+.toc ul{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.toc a{display:block;padding:4px 0 4px 14px;color:var(--muted);text-decoration:none;margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--pri);font-weight:700;border-left-color:var(--pri)}
+.simple{max-width:760px;margin:0 auto;padding:60px 24px}
+.simple h1{font-size:40px;letter-spacing:-.03em}
+
+/* ===== STUDIO ===== */
+.studio{max-width:1240px;margin:0 auto;padding:32px 24px 80px}
+.s-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.s-head h1{margin:0;font-size:32px;letter-spacing:-.03em}
+.role{font-size:13px;font-weight:700;background:var(--ink);color:var(--bg);padding:3px 10px;border-radius:6px}
+.tiles{display:grid;grid-template-columns:1.2fr 1.6fr 1fr;gap:14px;margin-bottom:26px}
+.stat{padding:18px 20px;background:var(--surface);border:2px solid var(--ink);border-radius:14px}
+.stat h2{margin:0 0 6px;font-size:14px;color:var(--muted);font-weight:600}
+.stat .n{font-size:38px;font-weight:850;letter-spacing:-.03em;line-height:1}
+.stat small{color:var(--muted)}
+.stat.stale{background:var(--warn-bg);border-color:var(--warn)}
+.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;margin:12px 0 8px;border:1.5px solid var(--ink)}
+.bar i{display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filters button{border:1.5px solid var(--ink);background:var(--surface);border-radius:99px;padding:4px 14px;font-weight:600;font-size:14px}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.plist{border:2px solid var(--ink);border-radius:14px;background:var(--surface);overflow:hidden}
+.prow{display:grid;grid-template-columns:24px minmax(0,1fr) 110px 100px 90px;gap:12px;align-items:center;padding:12px 16px;border-bottom:1.5px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow .t{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.prow .t small{display:block;font-weight:400;color:var(--muted);font-family:var(--mono);font-size:12px}
+.grip{color:var(--muted);cursor:grab;letter-spacing:-2px;user-select:none}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+
+.ed-wrap{position:fixed;inset:0;z-index:80;background:rgba(5,15,13,.62);display:none;padding:2.5vh 2.5vw}
+.ed-wrap.on{display:block}
+.ed{position:relative;height:100%;background:var(--bg);border:3px solid var(--ink);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.ed-top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.ed-top .bc{font-size:14px;color:var(--muted);margin-right:auto;white-space:nowrap}
+.ed-top .bc b{color:var(--ink)}
+.saved{font-size:13px;color:var(--muted)}
+.statwrap{position:relative}
+.chipbtn{background:transparent;border:0;padding:0}
+.pop{position:absolute;right:0;top:110%;background:var(--surface);border:2px solid var(--ink);border-radius:10px;padding:4px;min-width:150px;z-index:20;display:none}
+.pop.on{display:block}
+.pop button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:7px 10px;border-radius:6px}
+.pop button:hover,.pop button:focus-visible{background:var(--pri-soft)}
+.review{display:flex;gap:10px;align-items:center;padding:8px 16px;background:var(--warn-bg);border-bottom:1.5px solid var(--warn);font-size:14px;color:var(--ink)}
+.ed-body{flex:1;display:grid;grid-template-columns:230px minmax(0,1fr) 290px;min-height:0;position:relative}
+.ed-tree{border-right:1.5px solid var(--line);padding:14px;overflow:auto;background:var(--surface)}
+.ed-tree h2{font-size:13px;color:var(--muted);margin:0 0 8px}
+.ed-tree li{list-style:none;display:flex;gap:8px;align-items:center;padding:6px 4px;font-size:14px;border-radius:6px}
+.ed-tree ul{margin:0;padding:0}
+.ed-tree li.cur{background:var(--pri-soft);font-weight:700}
+.ed-tree .chip{font-size:11px;padding:0 7px;margin-left:auto}
+.ed-main{overflow:auto;padding:30px 20px 80px 54px;position:relative}
+.ed-doc{max-width:680px;margin:0 auto;position:relative}
+.tb{position:sticky;top:0;display:inline-flex;gap:2px;background:var(--ink);color:var(--bg);border-radius:9px;padding:3px;margin:0 0 14px -4px;z-index:5}
+.tb button{background:transparent;border:0;color:var(--bg);width:32px;height:30px;border-radius:6px;font-weight:700}
+.tb button:hover{background:rgba(255,255,255,.2)}
+.blk{position:relative;padding:4px 6px;border-radius:6px;margin:2px 0;outline-offset:0}
+.blk:hover{background:var(--sunk)}
+.blk .h{position:absolute;left:-52px;top:5px;display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.blk:hover .h,.blk:focus-within .h{opacity:1}
+.blk .h button{width:22px;height:24px;border:0;background:transparent;color:var(--muted);border-radius:4px;padding:0}
+.blk .h button:hover{background:var(--line);color:var(--ink)}
+.blk h1{font-size:34px;margin:6px 0;letter-spacing:-.03em;line-height:1.1}
+.blk h2{font-size:24px;margin:4px 0}
+.blk p{margin:0}
+.ed-doc [contenteditable]{outline:none}
+.blk:focus-within{background:var(--sunk);box-shadow:inset 3px 0 0 var(--pri)}
+.cmt{position:absolute;right:-6px;top:-10px;background:var(--sun);color:var(--sun-ink);border-radius:14px 14px 14px 2px;padding:3px 10px;font-size:12px;font-weight:700;border:0;z-index:3}
+.cmtbox{display:none;position:absolute;right:0;top:20px;width:240px;background:var(--surface);border:2px solid var(--ink);border-radius:10px;padding:10px;font-size:13px;z-index:6}
+.cmtbox.on{display:block}
+.slash{position:absolute;display:none;width:240px;background:var(--surface);border:2px solid var(--ink);border-radius:12px;padding:6px;z-index:30}
+.slash.on{display:block}
+.slash button{display:flex;gap:10px;align-items:center;width:100%;padding:7px 10px;border:0;background:transparent;text-align:left;border-radius:7px}
+.slash button:hover,.slash button.act{background:var(--pri-soft)}
+.slash small{display:block;padding:2px 10px 6px;color:var(--muted)}
+.ed-side{border-left:1.5px solid var(--line);background:var(--surface);overflow:auto;padding:14px}
+.rtabs{display:flex;gap:2px;border-bottom:2px solid var(--line);margin-bottom:14px}
+.rtabs button{flex:1;background:transparent;border:0;padding:8px;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--muted)}
+.rtabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--sun)}
+.fld{display:block;margin-bottom:12px;font-size:13px;font-weight:600}
+.fld input,.fld textarea,.fld select{display:block;width:100%;margin-top:4px;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px var(--sans)}
+.fld input.mono{font-family:var(--mono)}
+.cnt{float:right;font-weight:400;color:var(--muted)}
+.cnt.over{color:var(--bad);font-weight:700}
+.img{height:80px;border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:13px}
+.rev-item{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rev-item:last-child{border:0}
+.rev-item small{display:block;color:var(--muted)}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--surface);border-left:3px solid var(--ink);transform:translateX(102%);transition:transform .25s;z-index:25;padding:16px;overflow:auto}
+.drawer.on{transform:none}
+.drawer h2{margin:0 0 12px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.diff{font:13px/1.7 var(--mono);border:2px solid var(--ink);border-radius:10px;overflow:hidden;margin-top:14px}
+.diff div{padding:2px 12px}
+.diff .d{background:var(--del)}.diff .a{background:var(--add)}.diff .c{color:var(--muted)}
+.tabs-ed{display:none}
+.toastbox{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);z-index:300;pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:12px;font-weight:700;border-bottom:4px solid var(--sun);animation:pop .25s}
+@keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+
+/* palette */
+.pal-wrap{position:fixed;inset:0;z-index:150;background:rgba(5,15,13,.6);display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
+.pal-wrap.on{display:flex}
+.pal{width:min(620px,100%);background:var(--surface);border:3px solid var(--ink);border-radius:16px;box-shadow:8px 8px 0 var(--sun);overflow:hidden}
+.pal-in{display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:2px solid var(--line)}
+.pal-in input{flex:1;height:60px;border:0;background:transparent;color:var(--ink);font:19px var(--sans);outline:none;min-width:0}
+.pal ul{list-style:none;margin:0;padding:8px;max-height:50vh;overflow:auto}
+.pal li a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border-radius:9px;text-decoration:none;color:var(--ink)}
+.pal li a small{color:var(--muted)}
+.pal li a[aria-selected="true"]{background:var(--pri);color:var(--pri-ink)}
+.pal li a[aria-selected="true"] small{color:var(--pri-ink)}
+.pal-foot{padding:8px 16px;border-top:1.5px solid var(--line);font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.pal .none{padding:20px;text-align:center;color:var(--muted)}
+
+/* badge */
+.badge{position:fixed;left:12px;bottom:12px;z-index:400;background:var(--sun);color:var(--sun-ink);border:2px solid #000;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;display:flex;gap:10px;align-items:center}
+.badge a{color:var(--sun-ink)}
+
+/* responsive */
+@media (max-width:1180px){
+  .doc{grid-template-columns:260px minmax(0,1fr)}
+  .toc{display:none}
+  .art{padding:32px 32px 80px}
+}
+@media (max-width:860px){
+  .menu-btn{display:grid}
+  .hsearch{width:40px;padding:0;justify-content:center}
+  .hsearch span,.hsearch kbd{display:none}
+  .top-row{padding:0 12px;gap:8px}
+  .logo span{display:none}
+  .studio-link{display:none}
+  .doc{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:var(--hh);bottom:0;height:auto;width:min(300px,86vw);background:var(--surface);z-index:60;transform:translateX(-102%);transition:transform .22s;border-right:2px solid var(--ink)}
+  .side.on{transform:none}
+  .scrim.on{display:block;position:fixed;inset:var(--hh) 0 0 0;background:rgba(5,15,13,.55);z-index:55}
+  .art{padding:24px 18px 80px}
+  .entries{grid-template-columns:1fr 1fr}
+  .t-feat,.t-start,.t-guides,.t-ops{grid-column:span 2}
+  .t-feat{min-height:300px;border-radius:24px 24px 90px 24px}
+  .t-ops{grid-column:span 2}
+  .strip{flex-direction:column}
+  .strip a{border-right:0;border-bottom:2px solid var(--ink)}
+  .strip a:last-child{border-bottom:0}
+  .tiles{grid-template-columns:1fr}
+  .prow{grid-template-columns:20px minmax(0,1fr) 90px}
+  .prow .views,.prow .edcell{display:none}
+  .ed-body{grid-template-columns:minmax(0,1fr)}
+  .ed-tree{display:none}
+  .ed-side{position:absolute;inset:0;z-index:12;display:none}
+  .ed-side.on{display:block}
+  .tabs-ed{display:inline-flex}
+  .ed-main{padding:20px 14px 80px 40px}
+  .blk .h{left:-38px}
+  .ed-wrap{padding:0}
+  .ed{border-radius:0;border-width:0}
+  .hero{padding-top:44px}
+  .pn{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .t-feat h2{font-size:32px}
+  .ed-top .bc{display:none}
+  .tb{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .bigsearch:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="top-row">
+    <button class="ib menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="side"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a class="logo" href="#home" aria-label="Notes Docs home"><b>N</b><span>Notes Docs</span></a>
+    <nav class="tabs" aria-label="Sections" id="tabs">
+      <a href="#guides" data-tab="guides">Guides</a>
+      <a href="#architecture" data-tab="architecture">Architecture</a>
+      <a href="#operations" data-tab="operations">Operations</a>
+      <a href="#changelog" data-tab="changelog">Changelog</a>
+    </nav>
+    <span class="spacer"></span>
+    <button class="hsearch" data-open-search aria-label="Search the docs" aria-haspopup="dialog">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search the docs</span><kbd>Ctrl K</kbd>
+    </button>
+    <a class="btn studio-link" href="#studio">Studio</a>
+    <button class="ib" id="themeBtn" aria-label="Switch to dark theme"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<!-- HOME -->
+<section class="view" id="v-home" aria-labelledby="h-title">
+  <div class="hero">
+    <h1 id="h-title">Notes <span>Docs</span></h1>
+    <p class="tag">How this project is built, and how to change it safely.</p>
+    <button class="bigsearch" data-open-search aria-haspopup="dialog">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>What do you need to do?</span><kbd>/</kbd>
+    </button>
+    <div class="hints">Try: <button data-q="layer">layer</button><button data-q="module">module</button><button data-q="rollback">rollback</button></div>
+  </div>
+  <div class="entries">
+    <a class="tile t-feat" href="#article" data-tab-go="architecture">
+      <svg class="rings" viewBox="0 0 300 300" aria-hidden="true"><circle cx="190" cy="110" r="108" fill="none" stroke="#2f7a72" stroke-width="3"/><circle cx="190" cy="110" r="78" fill="none" stroke="#4fa59a" stroke-width="3"/><circle cx="190" cy="110" r="48" fill="none" stroke="#f5c518" stroke-width="4"/><circle cx="190" cy="110" r="18" fill="#f5c518"/></svg>
+      <h2>Architecture</h2><p>Layers, contexts, errors. Start with the dependency rule.</p>
+    </a>
+    <a class="tile t-start" href="#article" data-tab-go="guides">
+      <div><h2>Get started</h2><p>Run it, understand the layout in 10 minutes.</p></div><code>npm run dev</code>
+    </a>
+    <a class="tile t-guides" href="#article" data-tab-go="guides"><h2>Guides</h2><p>Add a module or endpoint.</p></a>
+    <a class="tile t-ops" href="#operations" data-tab-go="operations"><h2>Operations</h2><p>Runbooks and rollback.</p></a>
+  </div>
+  <div class="latest">
+    <h2>Latest changes <a href="#changelog" style="font-size:15px;font-weight:600">Open the changelog</a></h2>
+    <div class="strip">
+      <a href="#changelog"><time>2026-12-21</time><strong>Docker setup for dev and production</strong></a>
+      <a href="#changelog"><time>2026-12-21</time><strong>Knowledge graph added</strong></a>
+      <a href="#changelog"><time>2026-12-21</time><strong>Architecture skeleton</strong></a>
+    </div>
+  </div>
+</section>
+
+<!-- ARTICLE -->
+<section class="view" id="v-article" aria-label="Documentation">
+  <div class="doc">
+    <aside class="side" id="side" aria-label="Section navigation"></aside>
+    <div class="scrim" id="scrim"></div>
+    <article class="art" id="art">
+      <div class="crumbs" id="crumbs"><a href="#home">Docs</a> / <a href="#architecture">Architecture</a> / Layers and the dependency rule</div>
+      <div class="art-head">
+        <h1 id="art-title">Layers and the dependency rule</h1>
+        <div class="actions" role="group" aria-label="Page actions">
+          <button class="btn sm" id="copyPage"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy page</span></button>
+          <button class="btn sm" id="openMd"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M8 15v-4l2 2 2-2v4M16 15v-4"/></svg>Open as Markdown</button>
+          <button class="btn sm" id="askAi"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>Ask AI</button>
+        </div>
+      </div>
+      <div class="meta"><span class="chip pub">Published</span><span>Last updated 2026-12-21 by Maya Ortiz</span><span>4 min read</span><span>Version 1.3</span></div>
+      <div class="prose" id="prose">
+        <p class="lead">The code is split into four layers. Dependencies point inward only, so the domain never knows about Next.js, the database or the web.</p>
+
+        <h2 id="s1">The four layers <a href="#s1" aria-label="Link to this section">#</a></h2>
+        <p><strong>Domain:</strong> entities, value objects, domain events. Pure TypeScript.</p>
+        <p><strong>Application:</strong> use cases and ports (interfaces).</p>
+        <p><strong>Infrastructure:</strong> Drizzle repositories, Better Auth.</p>
+        <p><strong>Presentation:</strong> controllers, Zod schemas, React UI.</p>
+
+        <h2 id="s2">The dependency rule <a href="#s2" aria-label="Link to this section">#</a></h2>
+        <div class="callout note" role="note"><div><b>Note</b><p>ESLint fails the build when an inner layer imports an outer one. Run <code>npm run lint</code> to see it.</p></div></div>
+        <div class="twrap"><table>
+          <caption class="sr">Which layer may import which</caption>
+          <thead><tr><th scope="col">Layer</th><th scope="col">May import</th><th scope="col">Must never import</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Domain</th><td>nothing</td><td>Next, React, Drizzle, Zod</td></tr>
+            <tr><th scope="row">Application</th><td>domain</td><td>Drizzle, Next</td></tr>
+            <tr><th scope="row">Infrastructure</th><td>domain, application</td><td>presentation</td></tr>
+            <tr><th scope="row">Presentation</th><td>domain, application</td><td>infrastructure</td></tr>
+          </tbody></table></div>
+
+        <h2 id="s3">A request, end to end <a href="#s3" aria-label="Link to this section">#</a></h2>
+        <div class="code" id="codeBox">
+          <div class="code-bar">
+            <div class="code-tabs" role="tablist" aria-label="Code language">
+              <button role="tab" id="ct-ts" aria-selected="true" aria-controls="cp-ts">TypeScript</button>
+              <button role="tab" id="ct-curl" aria-selected="false" aria-controls="cp-curl" tabindex="-1">curl</button>
+            </div>
+            <button class="copy" id="copyCode" aria-label="Copy code">Copy</button>
+          </div>
+<pre id="cp-ts" role="tabpanel" aria-labelledby="ct-ts" tabindex="0"><code><span class="tk-c">// src/app/api/v1/notes/route.ts</span>
+<span class="tk-k">export const</span> POST = handle(notesController.create);
+<span class="tk-c">// controller -> Zod parse -> CreateNote use case -> Note aggregate -> DTO</span></code></pre>
+<pre id="cp-curl" role="tabpanel" aria-labelledby="ct-curl" tabindex="0" hidden><code>curl -X POST http&#58;//localhost:3000/api/v1/notes \
+  -H <span class="tk-s">"content-type: application/json"</span> \
+  -d <span class="tk-s">'{"title":"Hello","body":"First note"}'</span>
+<span class="tk-c"># 201 {"id":"...","title":"Hello"}</span></code></pre>
+        </div>
+        <div class="callout warn" role="note"><div><b>Warning</b><p>Routes stay thin. Business rules live in the domain, never in <code>route.ts</code>.</p></div></div>
+
+        <h2 id="s4">Where to go next <a href="#s4" aria-label="Link to this section">#</a></h2>
+        <div class="links"><a class="btn" href="#article" data-nav="Bounded contexts">Bounded contexts</a><a class="btn" href="#article" data-nav="Add a module">Add a module</a></div>
+      </div>
+
+      <div class="fb" id="fb"><strong>Was this helpful?</strong><button class="btn sm" data-fb="yes">Yes</button><button class="btn sm" data-fb="no">No</button></div>
+      <nav class="pn" aria-label="Previous and next"><a href="#article" data-nav="Overview"><small>Previous</small><strong>Overview</strong></a><a href="#article" data-nav="Bounded contexts"><small>Next</small><strong>Bounded contexts</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page" id="toc">
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#s1">The four layers</a></li>
+        <li><a href="#s2">The dependency rule</a></li>
+        <li><a href="#s3">A request, end to end</a></li>
+        <li><a href="#s4">Where to go next</a></li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- STUDIO -->
+<section class="view" id="v-studio" aria-labelledby="st-title">
+  <div class="studio">
+    <div class="s-head">
+      <h1 id="st-title">Studio</h1>
+      <div style="display:flex;gap:10px;align-items:center"><span class="role">Editor</span><button class="btn pri" id="newPage">New page</button></div>
+    </div>
+    <div class="tiles" aria-label="Analytics, last 30 days">
+      <div class="stat"><h2>Page views</h2><div class="n">12,480</div><small>Last 30 days, up 8%</small></div>
+      <div class="stat"><h2>Humans and AI agents</h2><div class="n">71% <span style="font-size:18px;font-weight:600">human</span></div>
+        <div class="bar" role="img" aria-label="71 percent humans, 29 percent AI agents"><i style="width:71%;background:var(--pri)"></i><i style="width:29%;background:var(--sun)"></i></div>
+        <div class="legend"><span style="--c:var(--pri)">Humans 8,861</span><span style="--c:var(--sun)">AI agents 3,619</span></div></div>
+      <div class="stat stale"><h2>Stale pages</h2><div class="n">2</div><small>Not updated in 60 days</small></div>
+    </div>
+    <h2 style="font-size:22px;margin:0 0 10px">Pages</h2>
+    <div class="filters" role="group" aria-label="Filter by status">
+      <button data-f="all" aria-pressed="true">All</button><button data-f="Published" aria-pressed="false">Published</button><button data-f="In review" aria-pressed="false">In review</button><button data-f="Draft" aria-pressed="false">Draft</button>
+    </div>
+    <div class="plist" id="plist"></div>
+  </div>
+</section>
+</main>
+
+<!-- EDITOR -->
+<div class="ed-wrap" id="edWrap">
+  <div class="ed" role="dialog" aria-modal="true" aria-labelledby="ed-title" id="ed">
+    <div class="ed-top">
+      <button class="ib" id="edClose" aria-label="Close editor"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="bc" id="ed-title">Architecture / <b>Layers and the dependency rule</b></div>
+      <span class="saved" id="saved">Saved just now</span>
+      <div class="statwrap"><button class="chipbtn" id="statBtn" aria-haspopup="true" aria-expanded="false" aria-label="Change status"><span class="chip pub" id="statChip">Published</span></button>
+        <div class="pop" id="statPop" role="menu"><button role="menuitem" data-s="Draft">Draft</button><button role="menuitem" data-s="In review">In review</button><button role="menuitem" data-s="Published">Published</button></div></div>
+      <button class="btn sm" id="histBtn" aria-expanded="false">History</button>
+      <button class="btn sm tabs-ed" id="panelBtn" aria-expanded="false">Settings</button>
+      <button class="btn sm" id="prevBtn">Preview</button>
+      <button class="btn sm pri" id="pubBtn">Publish</button>
+      <span class="role">Editor</span>
+    </div>
+    <div class="review"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span><strong>Ana Reyes</strong> requested changes on 1 block. Look for the yellow bubble.</span></div>
+    <div class="ed-body">
+      <nav class="ed-tree" aria-label="Page tree"><h2>Pages</h2><ul id="edTree"></ul></nav>
+      <div class="ed-main" id="edMain">
+        <div class="ed-doc" id="edDoc">
+          <div class="tb" role="toolbar" aria-label="Text formatting"><button aria-label="Bold"><b>B</b></button><button aria-label="Italic"><i>I</i></button><button aria-label="Code" style="font-family:var(--mono)">&lt;/&gt;</button><button aria-label="Link">&#128279;</button></div>
+          <div class="blk"><div class="h"><button aria-label="Add block below">+</button><button aria-label="Drag block" style="cursor:grab">&#10303;</button></div><h1 contenteditable="true" role="textbox" aria-label="Page title" spellcheck="false">Layers and the dependency rule</h1></div>
+          <div class="blk"><div class="h"><button aria-label="Add block below">+</button><button aria-label="Drag block" style="cursor:grab">&#10303;</button></div><p contenteditable="true" role="textbox" aria-label="Paragraph" spellcheck="false">The code is split into four layers. Dependencies point inward only, so the domain never knows about Next.js, the database or the web.</p></div>
+          <div class="blk"><div class="h"><button aria-label="Add block below">+</button><button aria-label="Drag block" style="cursor:grab">&#10303;</button></div><h2 contenteditable="true" role="textbox" aria-label="Heading" spellcheck="false">The four layers</h2></div>
+          <div class="blk"><div class="h"><button aria-label="Add block below">+</button><button aria-label="Drag block" style="cursor:grab">&#10303;</button></div>
+            <button class="cmt" id="cmtBtn" aria-expanded="false" aria-label="Open comment from Ana Reyes">Ana R.</button>
+            <div class="cmtbox" id="cmtBox" role="status"><strong>Ana Reyes</strong><br>Domain should also list domain events.</div>
+            <p contenteditable="true" role="textbox" aria-label="Paragraph" spellcheck="false" id="edP">Domain: entities and value objects. Press the slash key at the start of a new line to see the block menu.</p></div>
+          <div class="blk" id="edNew"><div class="h"><button aria-label="Add block below">+</button><button aria-label="Drag block" style="cursor:grab">&#10303;</button></div><p contenteditable="true" role="textbox" aria-label="New block, type slash for commands" id="edNewP" data-ph="1"></p></div>
+          <div class="slash" id="slash" role="listbox" aria-label="Insert block"></div>
+        </div>
+      </div>
+      <aside class="ed-side" id="edSide" aria-label="Page settings">
+        <div class="rtabs" role="tablist"><button role="tab" aria-selected="true" data-rt="page">Page</button><button role="tab" aria-selected="false" data-rt="seo">SEO</button><button role="tab" aria-selected="false" data-rt="rev">Revisions</button></div>
+        <div data-rp="page">
+          <label class="fld">Slug<input class="mono" value="architecture/layers"></label>
+          <label class="fld">Parent<select><option>Architecture</option><option>Get started</option><option>Guides</option></select></label>
+          <label class="fld">Icon<select><option>Layers</option><option>Book</option><option>Wrench</option></select></label>
+          <label class="fld">Status<select id="statSel"><option>Draft</option><option>In review</option><option selected>Published</option></select></label>
+        </div>
+        <div data-rp="seo" hidden>
+          <label class="fld">Title<input value="Layers and the dependency rule - Notes Docs"></label>
+          <label class="fld">Description <span class="cnt" id="cnt">0 / 160</span><textarea id="desc" rows="4">The four layers of the notes project and the rule that dependencies point inward only.</textarea></label>
+          <div class="fld">Social image<div class="img">1200 x 630, not set</div></div>
+        </div>
+        <div data-rp="rev" hidden>
+          <div class="rev-item"><div><strong>v1.3</strong> Maya Ortiz<small>Today 10:42, current</small></div></div>
+          <div class="rev-item"><div><strong>v1.2</strong> Jonas Weber<small>Yesterday</small></div></div>
+          <div class="rev-item"><div><strong>v1.1</strong> Maya Ortiz<small>3 days ago</small></div></div>
+          <button class="btn sm" id="histBtn2" style="margin-top:10px">Compare versions</button>
+        </div>
+      </aside>
+      <aside class="drawer" id="drawer" aria-label="Revision history">
+        <h2>Revisions <button class="ib" id="drClose" aria-label="Close revisions"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+        <div class="rev-item"><div><strong>v1.3</strong> Maya Ortiz<small>Today 10:42, current</small></div></div>
+        <div class="rev-item"><div><strong>v1.2</strong> Jonas Weber<small>Yesterday</small></div></div>
+        <div class="rev-item"><div><strong>v1.1</strong> Maya Ortiz<small>3 days ago</small></div></div>
+        <p style="margin:14px 0 0;font-weight:700">Changes in v1.3 since v1.2</p>
+        <div class="diff" role="group" aria-label="Diff"><div class="c">## The four layers</div><div class="d">- Domain: entities and value objects.</div><div class="a">+ Domain: entities, value objects, domain events.</div></div>
+        <button class="btn sm" style="margin-top:14px">Restore v1.2</button>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- PALETTE -->
+<div class="pal-wrap" id="palWrap">
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Search the docs" id="pal">
+    <div class="pal-in"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="palIn" type="text" role="combobox" aria-expanded="true" aria-controls="palList" aria-autocomplete="list" placeholder="Search guides, architecture, runbooks" autocomplete="off" aria-label="Search"></div>
+    <ul id="palList" role="listbox" aria-label="Results"></ul>
+    <div class="pal-foot"><span><kbd>Up</kbd> <kbd>Down</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+  </div>
+</div>
+
+<div class="toastbox" aria-live="polite" role="status" id="toastBox"></div>
+<div class="badge">Mockup D: Hub <a href="../index.html">All mockups</a></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+/* data */
+var TREES={
+  guides:[['Get started',['Overview','Run it locally']],['Guides',['Add a module','Add an endpoint']]],
+  architecture:[['Architecture',['Layers and the dependency rule','Bounded contexts','Errors as problem+json','Decision record 0001']]],
+  operations:[['Operations',['Runbooks','Rollback']]],
+  changelog:[['Changelog',['All releases']]]
+};
+var TABNAME={guides:'Guides',architecture:'Architecture',operations:'Operations',changelog:'Changelog'};
+var PAGES=[
+  {t:'Layers and the dependency rule',s:'Published',slug:'architecture/layers',v:'4,210',sec:'Architecture',k:'layer layers dependency rule'},
+  {t:'Bounded contexts',s:'In review',slug:'architecture/contexts',v:'1,920',sec:'Architecture',k:'contexts'},
+  {t:'Errors as problem+json',s:'Draft',slug:'architecture/errors',v:'640',sec:'Architecture',k:'errors problem json'},
+  {t:'Decision record 0001',s:'Published',slug:'architecture/adr-0001',v:'380',sec:'Architecture',k:'layer decision adr'},
+  {t:'Add a module',s:'Published',slug:'guides/add-module',v:'2,540',sec:'Guides',k:'layer module add'},
+  {t:'Runbooks',s:'Draft',slug:'operations/runbooks',v:'290',sec:'Operations',k:'runbooks dev server'},
+  {t:'Rollback',s:'Published',slug:'operations/rollback',v:'1,010',sec:'Operations',k:'rollback undo'}
+];
+var cls={'Published':'pub','In review':'rev','Draft':'dra'};
+var curTab='architecture',curPage='Layers and the dependency rule';
+
+/* toast */
+function toast(m){var b=$('#toastBox');var d=document.createElement('div');d.className='toast';d.textContent=m;b.innerHTML='';b.appendChild(d);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},2400)}
+
+/* theme */
+var themeBtn=$('#themeBtn');
+function syncTheme(){var t=document.documentElement.getAttribute('data-theme');themeBtn.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme')}
+themeBtn.addEventListener('click',function(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('hub-theme',t)}catch(e){}syncTheme()});
+syncTheme();
+
+/* sidebar */
+function buildSide(){
+  var h='';(TREES[curTab]||[]).forEach(function(g){h+='<h2>'+g[0]+'</h2><ul>';g[1].forEach(function(p){h+='<li><a href="#article" data-nav="'+p+'"'+(p===curPage?' aria-current="page"':'')+'>'+p+'</a></li>'});h+='</ul>'});
+  $('#side').innerHTML=h;
+  $('#crumbs').innerHTML='<a href="#home">Docs</a> / <a href="#'+curTab+'">'+TABNAME[curTab]+'</a> / '+curPage;
+  $('#art-title').textContent=curPage;
+  $$('#tabs a').forEach(function(a){if(a.dataset.tab===curTab)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+}
+function closeSide(){$('#side').classList.remove('on');$('#scrim').classList.remove('on');$('#menuBtn').setAttribute('aria-expanded','false')}
+$('#menuBtn').addEventListener('click',function(){var o=!$('#side').classList.contains('on');$('#side').classList.toggle('on',o);$('#scrim').classList.toggle('on',o);this.setAttribute('aria-expanded',String(o));if(o){var a=$('#side a');if(a)a.focus()}});
+$('#scrim').addEventListener('click',closeSide);
+
+/* routing */
+var views=['home','article','studio'];
+function route(){
+  var hsh=(location.hash||'#home').slice(1);
+  var v='home';
+  if(TREES[hsh]){curTab=hsh;if(hsh==='architecture')curPage='Layers and the dependency rule';else curPage=TREES[hsh][0][1][0];v='article'}
+  else if(hsh==='article')v='article';
+  else if(hsh==='studio')v='studio';
+  else if(views.indexOf(hsh)>-1)v=hsh;
+  else if(/^s\d$/.test(hsh))v='article';
+  views.forEach(function(n){$('#v-'+n).classList.toggle('on',n===v)});
+  if(v==='article'&&!/^s\d$/.test(hsh))buildSide();
+  if(v!=='article'){$$('#tabs a').forEach(function(a){a.removeAttribute('aria-current')})}
+  $('#menuBtn').style.visibility=v==='article'?'':'hidden';
+  closeSide();
+  document.title=(v==='home'?'Notes Docs':v==='studio'?'Studio':curPage)+' - Notes Docs, Mockup D';
+  if(!/^s\d$/.test(hsh))window.scrollTo(0,0);
+  var isArt=curPage==='Layers and the dependency rule'&&curTab==='architecture';
+  $('#prose').style.display=isArt?'':'none';$('#fb').style.display=isArt?'':'none';$('#toc').style.visibility=isArt?'':'hidden';
+  if(v==='article'&&!isArt&&!$('#stub')){}
+  stub(isArt);
+}
+function stub(isArt){
+  var s=$('#stub');
+  if(isArt){if(s)s.remove();return}
+  if(!s){s=document.createElement('p');s.id='stub';s.className='lead';$('#prose').parentNode.insertBefore(s,$('#fb'))}
+  s.textContent='This page is a placeholder in the mockup. Open Architecture, then "Layers and the dependency rule", to see the full article.';
+}
+window.addEventListener('hashchange',route);
+document.addEventListener('click',function(e){
+  var n=e.target.closest('[data-nav]');
+  if(n){curPage=n.dataset.nav;
+    var found=false;Object.keys(TREES).forEach(function(k){TREES[k].forEach(function(g){if(g[1].indexOf(curPage)>-1&&!found){curTab=k;found=true}})});
+    e.preventDefault();if(location.hash!=='#article')location.hash='#article';else route();
+    if(location.hash==='#article')route();}
+  var g=e.target.closest('[data-tab-go]');
+  if(g){curTab=g.dataset.tabGo;curPage=curTab==='architecture'?'Layers and the dependency rule':TREES[curTab][0][1][0];}
+});
+
+/* palette */
+var palWrap=$('#palWrap'),palIn=$('#palIn'),palList=$('#palList'),lastFocus=null,palIdx=0,palRes=[];
+function renderPal(){
+  var q=palIn.value.trim().toLowerCase();
+  palRes=PAGES.filter(function(p){return !q||(p.t+' '+p.k+' '+p.sec).toLowerCase().indexOf(q)>-1});
+  if(q==='layer'){palRes.sort(function(a,b){var o=['Layers and the dependency rule','Add a module','Decision record 0001'];return o.indexOf(a.t)-o.indexOf(b.t)})}
+  palIdx=0;
+  if(!palRes.length){palList.innerHTML='<li class="none" role="presentation">Nothing matches "'+q.replace(/[<>&]/g,'')+'". Try a shorter word.</li>';return}
+  palList.innerHTML=palRes.map(function(p,i){return '<li role="presentation"><a role="option" id="po'+i+'" href="#article" data-nav="'+p.t+'" aria-selected="'+(i===0)+'">'+p.t+'<small>'+p.sec+'</small></a></li>'}).join('');
+  palIn.setAttribute('aria-activedescendant','po0');
+}
+function setIdx(i){if(!palRes.length)return;palIdx=(i+palRes.length)%palRes.length;$$('a',palList).forEach(function(a,j){a.setAttribute('aria-selected',String(j===palIdx))});var a=$('#po'+palIdx);palIn.setAttribute('aria-activedescendant','po'+palIdx);if(a)a.scrollIntoView({block:'nearest'})}
+function openPal(q){lastFocus=document.activeElement;palWrap.classList.add('on');palIn.value=q||'';renderPal();palIn.focus();if(q)palIn.setSelectionRange(q.length,q.length)}
+function closePal(){palWrap.classList.remove('on');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+$$('[data-open-search]').forEach(function(b){b.addEventListener('click',function(){openPal()})});
+$$('[data-q]').forEach(function(b){b.addEventListener('click',function(){openPal(b.dataset.q)})});
+palIn.addEventListener('input',renderPal);
+palWrap.addEventListener('mousedown',function(e){if(e.target===palWrap)closePal()});
+palList.addEventListener('click',function(e){var a=e.target.closest('a');if(a){closePal()}});
+palWrap.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePal();return}
+  if(e.key==='ArrowDown'){e.preventDefault();setIdx(palIdx+1)}
+  else if(e.key==='ArrowUp'){e.preventDefault();setIdx(palIdx-1)}
+  else if(e.key==='Enter'){e.preventDefault();var a=$('#po'+palIdx);if(a){a.click()}}
+  else if(e.key==='Tab'){e.preventDefault();palIn.focus()}
+});
+document.addEventListener('keydown',function(e){
+  var t=e.target,editing=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();palWrap.classList.contains('on')?closePal():openPal();return}
+  if(e.key==='/'&&!editing&&!palWrap.classList.contains('on')&&!$('#edWrap').classList.contains('on')){e.preventDefault();openPal()}
+});
+
+/* article: scrollspy */
+var tocLinks=$$('#toc a');
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){tocLinks.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)})}})},{rootMargin:'-80px 0px -65% 0px'});
+  $$('#prose h2').forEach(function(h){io.observe(h)});
+}
+tocLinks.forEach(function(a){a.addEventListener('click',function(){tocLinks.forEach(function(x){x.classList.toggle('on',x===a)})})});
+
+/* code tabs + copy */
+var tabs=$$('.code-tabs [role=tab]');
+function selTab(t){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;$('#'+x.getAttribute('aria-controls')).hidden=!on})}
+tabs.forEach(function(t,i){t.addEventListener('click',function(){selTab(t)});t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];selTab(n);n.focus()}})});
+function copyText(txt,done){
+  function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);done()}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fb)}else fb();
+}
+$('#copyCode').addEventListener('click',function(){var b=this;var p=$$('.code pre').filter(function(x){return !x.hidden})[0];copyText(p.textContent,function(){b.textContent='Copied';b.classList.add('done');setTimeout(function(){b.textContent='Copy';b.classList.remove('done')},1800)})});
+$('#copyPage').addEventListener('click',function(){var b=this,sp=$('span',b);copyText($('#prose').innerText,function(){sp.textContent='Copied';toast('Page copied as text');setTimeout(function(){sp.textContent='Copy page'},1800)})});
+$('#openMd').addEventListener('click',function(){toast('Mockup only: would open the page as Markdown')});
+$('#askAi').addEventListener('click',function(){toast('Mockup only: would open Ask AI with this page')});
+$$('[data-fb]').forEach(function(b){b.addEventListener('click',function(){$('#fb').innerHTML='<strong>Thanks for the feedback. '+(b.dataset.fb==='yes'?'Glad it helped.':'We will review this page.')+'</strong>'})});
+
+/* studio list */
+var filter='all';
+function renderList(){
+  var rows=PAGES.filter(function(p){return filter==='all'||p.s===filter});
+  $('#plist').innerHTML=rows.length?rows.map(function(p){return '<div class="prow"><span class="grip" aria-hidden="true">&#8942;&#8942;</span><div class="t">'+p.t+'<small>'+p.slug+'</small></div><span class="chip '+cls[p.s]+'">'+p.s+'</span><span class="views">'+p.v+' views</span><span class="edcell"><button class="btn sm" data-edit="'+p.t+'">Edit</button></span></div>'}).join(''):'<div class="empty">No pages with this status yet. Create one with New page.</div>';
+}
+$$('.filters button').forEach(function(b){b.addEventListener('click',function(){filter=b.dataset.f;$$('.filters button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});renderList()})});
+$('#newPage').addEventListener('click',function(){openEd('New page')});
+$('#plist').addEventListener('click',function(e){var b=e.target.closest('[data-edit]');if(b)openEd(b.dataset.edit)});
+renderList();
+
+/* editor */
+var edWrap=$('#edWrap'),edLast=null,curStatus='Published';
+function setStatus(s){curStatus=s;var c=$('#statChip');c.textContent=s;c.className='chip '+cls[s];$('#statSel').value=s;saved()}
+function saved(){$('#saved').textContent='Saving...';setTimeout(function(){$('#saved').textContent='Saved just now'},500)}
+function renderTree(){$('#edTree').innerHTML=PAGES.map(function(p){return '<li class="'+(p.t==='Layers and the dependency rule'?'cur':'')+'"><span class="grip" aria-hidden="true">&#8942;</span>'+p.t.slice(0,18)+(p.t.length>18?'...':'')+'<span class="chip '+cls[p.s]+'" title="'+p.s+'">'+p.s.charAt(0)+'</span></li>'}).join('')}
+function openEd(title){edLast=document.activeElement;edWrap.classList.add('on');$('#ed-title').innerHTML='Architecture / <b>'+(title==='New page'?'Untitled page':title)+'</b>';renderTree();$('#edClose').focus()}
+function closeEd(){edWrap.classList.remove('on');closeSlash();$('#drawer').classList.remove('on');$('#statPop').classList.remove('on');if(edLast&&edLast.focus)edLast.focus()}
+$('#edClose').addEventListener('click',closeEd);
+$('#statBtn').addEventListener('click',function(){var o=!$('#statPop').classList.contains('on');$('#statPop').classList.toggle('on',o);this.setAttribute('aria-expanded',String(o));if(o)$('#statPop button').focus()});
+$('#statPop').addEventListener('click',function(e){var b=e.target.closest('[data-s]');if(b){setStatus(b.dataset.s);this.classList.remove('on');$('#statBtn').setAttribute('aria-expanded','false');$('#statBtn').focus()}});
+$('#statSel').addEventListener('change',function(){setStatus(this.value)});
+$('#pubBtn').addEventListener('click',function(){setStatus('Published');toast('Published')});
+$('#prevBtn').addEventListener('click',function(){toast('Mockup only: preview opens in a new tab')});
+function histToggle(f){var o=f===undefined?!$('#drawer').classList.contains('on'):f;$('#drawer').classList.toggle('on',o);$('#histBtn').setAttribute('aria-expanded',String(o));if(o)$('#drClose').focus()}
+$('#histBtn').addEventListener('click',function(){histToggle()});
+$('#histBtn2').addEventListener('click',function(){histToggle(true)});
+$('#drClose').addEventListener('click',function(){histToggle(false);$('#histBtn').focus()});
+$('#panelBtn').addEventListener('click',function(){var o=!$('#edSide').classList.contains('on');$('#edSide').classList.toggle('on',o);this.setAttribute('aria-expanded',String(o))});
+$$('.rtabs [role=tab]').forEach(function(t){t.addEventListener('click',function(){$$('.rtabs [role=tab]').forEach(function(x){x.setAttribute('aria-selected',String(x===t))});$$('[data-rp]').forEach(function(p){p.hidden=p.dataset.rp!==t.dataset.rt})})});
+function cnt(){var n=$('#desc').value.length,c=$('#cnt');c.textContent=n+' / 160';c.classList.toggle('over',n>160)}
+$('#desc').addEventListener('input',cnt);cnt();
+$('#cmtBtn').addEventListener('click',function(){var o=!$('#cmtBox').classList.contains('on');$('#cmtBox').classList.toggle('on',o);this.setAttribute('aria-expanded',String(o))});
+$('.tb').addEventListener('click',function(e){var b=e.target.closest('button');if(b)toast(b.getAttribute('aria-label')+' (mockup)')});
+
+/* slash menu */
+var slash=$('#slash'),items=[['H','Heading'],['P','Paragraph'],['!','Callout'],['{ }','Code block'],['#','Table'],['I','Image'],['-','Divider']],sIdx=0,sBlock=null;
+slash.innerHTML=items.map(function(i,n){return '<button role="option" data-i="'+n+'"><kbd>'+i[0]+'</kbd>'+i[1]+'</button>'}).join('');
+function openSlash(el){sBlock=el;var r=el.getBoundingClientRect(),m=$('#edMain').getBoundingClientRect(),d=$('#edDoc').getBoundingClientRect();slash.style.left=Math.max(0,Math.min(60,d.width-250))+'px';slash.style.top=(r.bottom-d.top+4)+'px';slash.classList.add('on');sIdx=0;markS()}
+function closeSlash(){slash.classList.remove('on')}
+function markS(){$$('button',slash).forEach(function(b,i){b.classList.toggle('act',i===sIdx)})}
+function insertBlock(i){
+  var n=items[i][1],host=sBlock?sBlock.closest('.blk'):null;if(!host)return;
+  var p=host.querySelector('[contenteditable]');
+  if(n==='Divider'){p.outerHTML='<hr style="border:0;border-top:2px solid var(--line);margin:10px 0">'}
+  else if(n==='Heading'){p.outerHTML='<h2 contenteditable="true" role="textbox" aria-label="Heading">New heading</h2>'}
+  else if(n==='Code block'){p.outerHTML='<pre contenteditable="true" style="margin:0;background:#0c1c19;color:#d9efe9;padding:10px;border-radius:8px;font:13px var(--mono)">// code</pre>'}
+  else if(n==='Callout'){p.outerHTML='<div contenteditable="true" class="callout note" style="margin:0"><div>Type a note here</div></div>'}
+  else if(n==='Table'){p.outerHTML='<div contenteditable="true">Table: 3 columns x 2 rows (mockup)</div>'}
+  else if(n==='Image'){p.outerHTML='<div class="img">Drop an image here</div>'}
+  else {p.textContent='New paragraph'}
+  closeSlash();saved();toast(n+' block added');
+}
+slash.addEventListener('mousedown',function(e){e.preventDefault()});
+slash.addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(b)insertBlock(+b.dataset.i)});
+$('#edDoc').addEventListener('keydown',function(e){
+  var t=e.target;
+  if(!t.isContentEditable)return;
+  if(e.key==='/'){if(slash.classList.contains('on')){closeSlash()}else{setTimeout(function(){openSlash(t)},0)}return}
+  if(slash.classList.contains('on')){
+    if(e.key==='ArrowDown'){e.preventDefault();sIdx=(sIdx+1)%items.length;markS()}
+    else if(e.key==='ArrowUp'){e.preventDefault();sIdx=(sIdx+items.length-1)%items.length;markS()}
+    else if(e.key==='Enter'){e.preventDefault();insertBlock(sIdx)}
+    else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeSlash()}
+  }
+  if(e.key.length===1||e.key==='Backspace'){saved()}
+});
+$('#edDoc').addEventListener('focusout',function(e){if(!slash.contains(e.relatedTarget))closeSlash()});
+edWrap.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&!slash.classList.contains('on')){
+    if($('#statPop').classList.contains('on')){$('#statPop').classList.remove('on');return}
+    if($('#drawer').classList.contains('on')){histToggle(false);return}
+    closeEd();return}
+  if(e.key==='Tab'){
+    var f=$$('button,input,select,textarea,[contenteditable="true"],[tabindex="0"]',$('#ed')).filter(function(x){return x.offsetParent!==null&&!x.disabled&&x.tabIndex>=0});
+    if(!f.length)return;var a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  }
+});
+
+route();
+})();
+</script>
+</body>
+</html>

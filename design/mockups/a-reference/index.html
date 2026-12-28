@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes Docs - Mockup A: Reference</title>
+<script>
+(function(){try{var t=localStorage.getItem('nd-a-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();
+</script>
+<style>
+/* Design plan: Reference. Slate/white, one indigo accent (#4f46e5). system-ui 14.5px prose, ui-monospace code.
+   1px hairlines, 4-6px radii, dense. The memorable piece: prose tied to a dark code panel that follows scroll. */
+:root{
+  --bg:#fff;--surf:#f6f7f9;--surf2:#eef0f4;--line:#e1e4ea;--text:#1a2030;--muted:#576175;--acc:#4f46e5;--acc-t:#fff;--acc-soft:#eceafd;
+  --ok-bg:#dcf5e6;--ok:#116036;--warn-bg:#fdf0d2;--warn:#7a4a00;--info-bg:#e3ecfd;--info:#1c3f9a;--bad:#b42318;--badbg:#fde8e6;--good:#127a3e;--goodbg:#e2f6e9;
+  --code:#0c0f1a;--code2:#141929;--codeline:#262d44;--codetxt:#d6dbea;--codemut:#8b94b0;
+  --mono:ui-monospace,"Cascadia Code",SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --top:48px;
+}
+[data-theme=dark]{
+  --bg:#0e1118;--surf:#151923;--surf2:#1c2130;--line:#262c3b;--text:#e5e8ef;--muted:#9aa3b6;--acc:#9a91ff;--acc-t:#10101f;--acc-soft:#232044;
+  --ok-bg:#12331f;--ok:#7fe0a6;--warn-bg:#3a2c0b;--warn:#f1c76a;--info-bg:#15264d;--info:#9bbcff;--bad:#ff9b92;--badbg:#3d1714;--good:#7fe0a6;--goodbg:#12331f;
+  --code:#080a12;--code2:#10141f;--codeline:#232a3f;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+code,pre,kbd{font-family:var(--mono)}
+:not(pre)>code{font-size:12.5px;background:var(--surf2);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;background:var(--acc);color:var(--acc-t);padding:6px 10px;border-radius:4px;z-index:200}.skip:focus{top:8px}
+[hidden]{display:none!important}
+/* top bar */
+.top{position:sticky;top:0;z-index:50;height:var(--top);display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;color:var(--text);white-space:nowrap}
+.brand i{width:20px;height:20px;border-radius:5px;background:var(--acc);display:grid;place-items:center;color:var(--acc-t);font:700 11px var(--mono);font-style:normal}
+.brand:hover{text-decoration:none}
+.vtabs{display:flex;gap:2px;margin-left:10px}
+.vtabs a{color:var(--muted);padding:5px 10px;border-radius:5px;font-weight:500}
+.vtabs a:hover{background:var(--surf);text-decoration:none;color:var(--text)}
+.vtabs a[aria-current=page]{color:var(--text);background:var(--surf2)}
+.sp{flex:1}
+.ibtn{height:30px;min-width:30px;border:1px solid var(--line);background:var(--bg);border-radius:5px;display:inline-grid;place-items:center;padding:0 8px}
+.ibtn:hover{background:var(--surf)}
+.search{display:flex;align-items:center;gap:8px;width:260px;height:30px;border:1px solid var(--line);background:var(--surf);border-radius:5px;padding:0 8px;color:var(--muted)}
+.search:hover{border-color:var(--muted)}
+.search span{flex:1;text-align:left}
+kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg);color:var(--muted)}
+#menuBtn{display:none}
+/* shell */
+.shell{display:grid;grid-template-columns:252px minmax(0,1fr)}
+body[data-view=studio] .shell{display:block}
+body[data-view=studio] #sidebar,body[data-view=studio] #scrim{display:none}
+.side{position:sticky;top:var(--top);height:calc(100vh - var(--top));overflow:auto;border-right:1px solid var(--line);padding:14px 10px 40px;background:var(--bg)}
+.side h2{font-size:12.5px;font-weight:650;margin:14px 8px 4px;color:var(--text)}
+.side h2:first-child{margin-top:0}
+.side ul{list-style:none;margin:0;padding:0}
+.side a{display:block;padding:3px 8px;margin:1px 0;border-radius:5px;color:var(--muted);font-size:13.5px;border-left:2px solid transparent}
+.side ul ul{margin-left:8px;border-left:1px solid var(--line)}
+.side ul ul a{border-radius:0 5px 5px 0;margin-left:-1px}
+.side a:hover{background:var(--surf);color:var(--text);text-decoration:none}
+.side a[aria-current=page]{background:var(--acc-soft);color:var(--acc);font-weight:600;border-left-color:var(--acc)}
+.side .lone{margin-top:12px;font-weight:650;color:var(--text);font-size:12.5px}
+#scrim{display:none}
+/* common */
+.view{min-width:0}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;border:1px solid transparent;line-height:1.6}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.s-pub{background:var(--ok-bg);color:var(--ok)}.s-rev{background:var(--warn-bg);color:var(--warn)}.s-draft{background:var(--surf2);color:var(--muted);border-color:var(--line)}
+.meth{font:700 11px var(--mono);padding:2px 7px;border-radius:4px;background:var(--goodbg);color:var(--good);border:1px solid color-mix(in srgb,var(--good) 35%,transparent)}
+/* home */
+.home{max-width:1040px;margin:0 auto;padding:36px 28px 80px}
+.home h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+.home .tag{color:var(--muted);font-size:16px;margin:0 0 26px;max-width:60ch}
+.qs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:30px}
+.qs .l{padding:20px;background:var(--surf)}
+.qs h2{margin:0 0 6px;font-size:16px}
+.qs p{margin:0 0 14px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:5px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:13.5px}
+.btn:hover{background:var(--surf);text-decoration:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-t)}.btn.pri:hover{filter:brightness(1.08);background:var(--acc)}
+.idx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.idx a{display:block;padding:14px 16px;border-bottom:1px solid var(--line);color:var(--text);background:var(--bg)}
+.idx a:nth-child(odd){border-right:1px solid var(--line)}
+.idx a:nth-last-child(-n+2){border-bottom:0}
+.idx a:hover{background:var(--surf);text-decoration:none}
+.idx b{display:block;font-size:14.5px}.idx a:hover b{color:var(--acc)}
+.idx span{color:var(--muted);font-size:13.5px}
+.home h3{font-size:14px;margin:30px 0 8px}
+.chg{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px}
+.chg li{display:flex;gap:14px;padding:8px 14px;border-bottom:1px solid var(--line)}.chg li:last-child{border:0}
+.chg time{font:12.5px var(--mono);color:var(--muted);padding-top:1px}
+/* article */
+.art{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0}
+.prose{padding:30px 40px 70px;min-width:0;max-width:760px;margin:0 auto;width:100%}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:10px}
+.crumb a{color:var(--muted)}
+.prose h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--muted);font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.lead{font-size:16px;color:var(--text);margin:0 0 6px}
+.prose h2{font-size:19px;letter-spacing:-.01em;margin:36px 0 8px;padding-top:6px;display:flex;align-items:center;gap:8px}
+.prose h2 .anc{opacity:0;color:var(--muted);font-weight:400}
+.prose h2:hover .anc{opacity:1}
+.prose p{margin:0 0 12px;max-width:68ch}
+.def{display:grid;grid-template-columns:130px 1fr;border:1px solid var(--line);border-radius:6px;margin:0 0 12px}
+.def dt,.def dd{margin:0;padding:7px 12px;border-bottom:1px solid var(--line)}
+.def dt{font-weight:650;background:var(--surf)}
+.def dt:last-of-type,.def dd:last-of-type{border-bottom:0}
+.call{display:flex;gap:10px;border:1px solid;border-left-width:3px;border-radius:5px;padding:10px 12px;margin:14px 0}
+.call b{display:block;margin-bottom:1px}
+.call.note{background:var(--info-bg);color:var(--info);border-color:color-mix(in srgb,var(--info) 30%,transparent)}
+.call.warn{background:var(--warn-bg);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.call div{color:var(--text)}
+.call b{color:inherit}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+th{background:var(--surf);font-weight:650}tr:last-child td{border-bottom:0}
+.nx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px}
+.nx a{border:1px solid var(--line);border-radius:6px;padding:10px 14px;color:var(--text)}
+.nx a:hover{border-color:var(--acc);text-decoration:none}
+.nx small{display:block;color:var(--muted)}.nx a:last-child{text-align:right}
+.fb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:34px;padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surf)}
+.fb button{height:28px;padding:0 12px;border:1px solid var(--line);background:var(--bg);border-radius:5px}
+.fb button:hover{border-color:var(--acc)}
+/* right rail */
+.rail{position:sticky;top:var(--top);height:calc(100vh - var(--top));overflow:auto;border-left:1px solid var(--line);padding:16px 14px 20px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+.toc h2{font-size:12.5px;margin:0 0 6px}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.toc a{display:block;padding:2px 10px;margin-left:-1px;border-left:2px solid transparent;color:var(--muted);font-size:13px}
+.toc a:hover{color:var(--text);text-decoration:none}
+.toc a[aria-current=true]{color:var(--acc);border-left-color:var(--acc);font-weight:600}
+/* dark code panel */
+.cp{background:var(--code);color:var(--codetxt);border:1px solid var(--codeline);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.cp-h{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--codeline);background:var(--code2);font-size:12.5px}
+.cp-h .t{flex:1;color:var(--codemut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp .path{font:12.5px var(--mono);color:var(--codetxt)}
+.tabs{display:flex;gap:2px;padding:0 6px;border-bottom:1px solid var(--codeline);background:var(--code2)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--codemut);padding:6px 8px;font-size:12.5px;font-weight:600}
+.tabs button[aria-selected=true]{color:#fff;border-bottom-color:#8f86ff}
+.tabs button:hover{color:#fff}
+.tabs .cpy{margin-left:auto;margin-bottom:3px;border:1px solid var(--codeline);border-radius:4px;padding:1px 8px;border-bottom-width:1px;color:var(--codetxt)}
+.cp pre{margin:0;padding:12px 14px;overflow:auto;font-size:12.5px;line-height:1.65;tab-size:2}
+.cp .res{border-top:1px solid var(--codeline)}
+.res-h{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--code2);font-size:12px;color:var(--codemut)}
+.st{font:700 11px var(--mono);background:#12331f;color:#7fe0a6;border:1px solid #1e5a36;border-radius:4px;padding:1px 6px}
+.k{color:#c4b5ff}.s{color:#8fe3b0}.c{color:#7c86a6}.f{color:#7cc4ff}.n{color:#ffcf8a}
+.pane[hidden]{display:none}
+/* inline code block in prose */
+.cb{border-radius:6px;overflow:hidden;border:1px solid var(--codeline);background:var(--code);color:var(--codetxt);margin:12px 0}
+.cb pre{margin:0;padding:12px 14px;overflow:auto;font-size:12.5px;line-height:1.65}
+/* search palette */
+.ov{position:fixed;inset:0;background:rgb(8 10 18 / .55);z-index:100;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+.pal{width:min(560px,92vw);background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 50px rgb(0 0 0 / .35);overflow:hidden}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:15px;padding:12px 14px}
+.pal input:focus{outline:none;box-shadow:inset 0 -2px 0 var(--acc)}
+.pal ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
+.pal li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:5px;cursor:pointer}
+.pal li small{color:var(--muted)}
+.pal li[aria-selected=true]{background:var(--acc);color:var(--acc-t)}.pal li[aria-selected=true] small{color:inherit;opacity:.85}
+.pal .ft{padding:6px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;gap:12px}
+.pal .empty{padding:14px;color:var(--muted)}
+/* badge */
+.mk{position:fixed;left:10px;bottom:10px;z-index:90;background:var(--text);color:var(--bg);border-radius:6px;padding:4px 10px;font-size:12px;display:flex;gap:10px;align-items:center;box-shadow:0 2px 8px rgb(0 0 0 / .25)}
+.mk a{color:inherit;text-decoration:underline}
+/* toast */
+.toast{position:fixed;right:16px;bottom:16px;z-index:150;background:var(--text);color:var(--bg);padding:8px 14px;border-radius:6px;font-weight:600}
+/* studio */
+.stu{height:calc(100vh - var(--top));display:flex;flex-direction:column;min-width:0}
+.sbar{display:flex;align-items:center;gap:10px;padding:7px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--bg)}
+.sbar .crumb{margin:0;flex:1;min-width:140px}
+.saved{color:var(--muted);font-size:12.5px}
+.role{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:1px 7px;background:var(--surf)}
+.menuw{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 4px);min-width:140px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px;z-index:30;box-shadow:0 8px 24px rgb(0 0 0 / .2)}
+.menu button{display:flex;width:100%;border:0;background:none;padding:5px 8px;border-radius:4px;text-align:left;gap:6px}
+.menu button:hover,.menu button:focus-visible{background:var(--surf2)}
+.chipb{border:0;background:none;padding:0}
+.review{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 14px;background:var(--warn-bg);color:var(--warn);border-bottom:1px solid var(--line);font-size:13px}
+.review b{color:inherit}.review button{border:1px solid currentColor;background:none;border-radius:4px;padding:0 8px;color:inherit}
+.panes{flex:1;display:grid;grid-template-columns:260px minmax(0,1fr) 300px;min-height:0}
+.ptree{border-right:1px solid var(--line);overflow:auto;padding:10px 8px;background:var(--surf)}
+.ptree h2{font-size:12.5px;margin:10px 6px 3px}.ptree h2:first-child{margin-top:0}
+.ptree ul{list-style:none;margin:0;padding:0}
+.ptree li{display:flex;align-items:center;gap:4px;padding:3px 4px;border-radius:5px;font-size:13.5px}
+.ptree li:hover{background:var(--surf2)}
+.ptree li[aria-current=true]{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.ptree .dh{color:var(--muted);cursor:grab;font-size:11px;letter-spacing:-2px;user-select:none}
+.ptree .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;text-align:left;padding:0}
+.ptree .pill{font-size:11px;padding:0 6px}
+.ed{overflow:auto;padding:16px 28px 80px;position:relative;min-width:0}
+.tb{display:flex;gap:2px;border:1px solid var(--line);border-radius:6px;padding:2px;width:max-content;margin-bottom:14px;background:var(--bg);position:sticky;top:0;z-index:5}
+.tb button{width:28px;height:26px;border:0;background:none;border-radius:4px}.tb button:hover{background:var(--surf2)}
+.edw{position:relative;max-width:700px;margin:0 auto}
+.blk{display:grid;grid-template-columns:44px 1fr;align-items:start;position:relative}
+.blk .hd{display:flex;gap:1px;opacity:.25;padding-top:3px}
+.blk:hover .hd,.blk:focus-within .hd{opacity:1}
+.hd button{width:20px;height:22px;border:0;background:none;border-radius:4px;color:var(--muted);padding:0;font-size:13px}.hd button:hover{background:var(--surf2);color:var(--text)}
+.bc{padding:2px 4px;border-radius:4px;min-width:0;outline:none}
+.bc:focus{background:var(--surf)}
+h1.bc{font-size:26px;line-height:1.2;margin:0;letter-spacing:-.02em}h2.bc{font-size:18px;margin:10px 0 0}
+p.bc{margin:0}
+.bc.cal{border-left:3px solid var(--info);background:var(--info-bg);padding:8px 10px;border-radius:5px;margin:4px 0}
+.bc.cod{background:var(--code);color:var(--codetxt);font:12.5px/1.6 var(--mono);padding:10px 12px;border-radius:6px;white-space:pre;overflow:auto;margin:4px 0}
+.bubble{position:absolute;right:-8px;top:-6px;background:var(--warn);color:var(--bg);border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;border:0}
+.cmt{display:none;margin:2px 0 6px 44px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--surf);font-size:13px}
+.cmt.on{display:block}
+.slash{position:absolute;z-index:20;width:230px;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px rgb(0 0 0 / .25);padding:4px}
+.slash .h{font-size:12px;color:var(--muted);padding:3px 8px}
+.slash button{display:flex;width:100%;gap:8px;align-items:center;border:0;background:none;padding:5px 8px;border-radius:4px;text-align:left}
+.slash button[aria-selected=true]{background:var(--acc);color:var(--acc-t)}
+.slash i{font:600 12px var(--mono);width:22px;font-style:normal;opacity:.8}
+.hintbar{max-width:700px;margin:16px auto 0;color:var(--muted);font-size:12.5px}
+.insp{border-left:1px solid var(--line);overflow:auto;background:var(--bg)}
+.insp .tabs{background:var(--bg);border-color:var(--line);padding:0 8px;position:sticky;top:0}
+.insp .tabs button{color:var(--muted)}.insp .tabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--acc)}
+.fld{padding:0 14px;margin-top:12px}
+.fld label{display:block;font-size:12.5px;font-weight:600;margin-bottom:3px}
+.fld input,.fld textarea,.fld select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:5px;padding:6px 8px;font:inherit;font-size:13.5px}
+.fld textarea{resize:vertical;min-height:64px}
+.cnt{font-size:12px;color:var(--muted);text-align:right}.cnt.over{color:var(--bad)}
+.rv{list-style:none;margin:0;padding:8px 14px}
+.rv li{padding:8px 0;border-bottom:1px solid var(--line)}
+.rv button{border:0;background:none;padding:0;text-align:left;width:100%}
+.rv small{color:var(--muted);display:block}
+.drawer{position:fixed;top:var(--top);right:0;bottom:0;width:min(420px,100vw);background:var(--bg);border-left:1px solid var(--line);z-index:60;box-shadow:-10px 0 30px rgb(0 0 0 / .2);display:flex;flex-direction:column}
+.drawer>header{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);gap:8px}
+.drawer>header h2{margin:0;font-size:15px;flex:1}
+.drawer .bd{overflow:auto;padding:0 0 20px}
+.diff{margin:10px 14px;border:1px solid var(--line);border-radius:6px;font:12.5px/1.7 var(--mono);overflow:auto}
+.diff div{padding:1px 10px;white-space:pre}
+.diff .del{background:var(--badbg);color:var(--bad)}.diff .add{background:var(--goodbg);color:var(--good)}
+.diff .ctx{color:var(--muted)}
+.stuTree{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .drawer{animation:slide .16s ease-out}.pal{animation:pop .12s ease-out}.toast{animation:pop .16s ease-out}.side{transition:transform .18s ease-out}
+  @keyframes slide{from{transform:translateX(30px);opacity:0}}@keyframes pop{from{transform:translateY(6px);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* responsive */
+@media (max-width:1180px){
+  .art{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;height:auto;border-left:0;border-top:1px solid var(--line);padding:16px 28px;overflow:visible}
+  .toc{display:none}
+  .panes{grid-template-columns:220px minmax(0,1fr) 270px}
+}
+@media (max-width:900px){
+  .shell{display:block}
+  #menuBtn{display:inline-grid}
+  .side{position:fixed;left:0;top:var(--top);bottom:0;height:auto;width:min(290px,86vw);z-index:70;transform:translateX(-102%);box-shadow:6px 0 24px rgb(0 0 0 / .2)}
+  body.nav-open .side{transform:none}
+  body.nav-open #scrim{display:block;position:fixed;inset:var(--top) 0 0 0;background:rgb(8 10 18 / .5);z-index:65}
+  .search{width:auto}.search span,.search kbd{display:none}
+  .vtabs{margin-left:0}
+  .prose{padding:22px 18px 60px}.home{padding:24px 16px 80px}.rail{padding:16px 18px}
+  .qs{grid-template-columns:1fr}
+  .stu{height:auto}
+  .panes{display:block}
+  .ptree{border-right:0;border-bottom:1px solid var(--line);max-height:220px}
+  .ed{padding:14px 12px 40px;overflow:visible}
+  .insp{border-left:0;border-top:1px solid var(--line)}
+  .blk{grid-template-columns:40px 1fr}
+}
+@media (max-width:560px){
+  .brand span{display:none}
+  .vtabs a{padding:5px 7px}
+  .idx{grid-template-columns:1fr}.idx a:nth-child(odd){border-right:0}.idx a:nth-last-child(2){border-bottom:1px solid var(--line)}
+  .def{grid-template-columns:1fr}.def dt{border-bottom:0;padding-bottom:0}
+  .nx{grid-template-columns:1fr}
+  .top{gap:6px;padding:0 8px}
+  .mk{font-size:11px;padding:3px 8px}
+}
+</style>
+</head>
+<body data-view="home">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top" role="banner">
+  <button class="ibtn" id="menuBtn" aria-label="Open page tree" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+  <a class="brand" href="#home"><i aria-hidden="true">N</i><span>Notes Docs</span></a>
+  <nav class="vtabs" aria-label="Views">
+    <a href="#home" data-v="home">Home</a>
+    <a href="#article" data-v="article">Article</a>
+    <a href="#studio" data-v="studio">Studio</a>
+  </nav>
+  <span class="sp"></span>
+  <button class="search" id="openSearch" aria-label="Search docs" aria-haspopup="dialog">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
+    <span>Search</span><kbd>Ctrl K</kbd>
+  </button>
+  <button class="ibtn" id="theme" aria-label="Switch to dark theme" title="Toggle theme">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5z"/></svg>
+  </button>
+</header>
+
+<div class="shell">
+  <aside class="side" id="sidebar" aria-label="Page tree"><nav id="tree" aria-label="Documentation"></nav></aside>
+  <div id="scrim"></div>
+  <main id="main" tabindex="-1">
+
+    <!-- HOME -->
+    <section class="view home" id="v-home" aria-labelledby="h-home">
+      <h1 id="h-home">Notes Docs</h1>
+      <p class="tag">How this project is built, and how to change it safely.</p>
+      <div class="qs">
+        <div class="l">
+          <h2>Create your first note through the API</h2>
+          <p>Start the dev server, send one request, and follow it through every layer.</p>
+          <a class="btn pri" href="#article">Read the walkthrough</a>
+          <a class="btn" href="#article">Run it locally</a>
+        </div>
+        <div class="cp" style="border-radius:0;border:0">
+          <div class="tabs" role="tablist" aria-label="Quick start language">
+            <button role="tab" aria-selected="true" data-lang-btn="ts">TypeScript</button>
+            <button role="tab" aria-selected="false" data-lang-btn="curl">curl</button>
+            <button class="cpy" data-copy>Copy</button>
+          </div>
+          <div data-lang-pane="ts"><pre><span class="c">// src/app/api/v1/notes/route.ts</span>
+<span class="k">export const</span> <span class="n">POST</span> = <span class="f">handle</span>(notesController.create);
+<span class="c">// controller -&gt; Zod parse -&gt; CreateNote use case -&gt; Note aggregate -&gt; DTO</span></pre></div>
+          <div data-lang-pane="curl" hidden><pre>curl -X POST localhost:3000/api/v1/notes \
+  -H <span class="s">"content-type: application/json"</span> \
+  -d <span class="s">'{"title":"Hello","body":"First note"}'</span>
+<span class="c"># 201 {"id":"...","title":"Hello"}</span></pre></div>
+        </div>
+      </div>
+      <nav class="idx" aria-label="Sections">
+        <a href="#article"><b>Get started</b><span>Run it, understand the layout in 10 minutes</span></a>
+        <a href="#article"><b>Architecture</b><span>Layers, contexts, errors</span></a>
+        <a href="#article"><b>Guides</b><span>Add a module or endpoint</span></a>
+        <a href="#article"><b>Operations</b><span>Runbooks and rollback</span></a>
+        <a href="#article"><b>Changelog</b><span>What changed, newest first</span></a>
+      </nav>
+      <h3>Latest changes</h3>
+      <ul class="chg">
+        <li><time>2026-12-21</time><a href="#article">Docker setup for dev and production</a></li>
+        <li><time>2026-12-21</time><a href="#article">Knowledge graph added</a></li>
+        <li><time>2026-12-21</time><a href="#article">Architecture skeleton</a></li>
+      </ul>
+    </section>
+
+    <!-- ARTICLE -->
+    <div class="view art" id="v-article" hidden>
+      <article class="prose" aria-labelledby="h-art">
+        <div class="crumb"><a href="#home">Docs</a> / Architecture / Layers and the dependency rule</div>
+        <h1 id="h-art">Layers and the dependency rule</h1>
+        <div class="meta">
+          <span class="pill s-pub">Published</span>
+          <span>Version 1.3</span><span>Last updated 2026-12-21 by Maya Ortiz</span><span>4 min read</span>
+        </div>
+        <p class="lead">The code is split into four layers. Dependencies point inward only, so the domain never knows about Next.js, the database or the web.</p>
+
+        <h2 id="layers" data-spy>The four layers <a class="anc" href="#layers" aria-label="Link to this section">#</a></h2>
+        <dl class="def">
+          <dt>Domain</dt><dd>Entities, value objects, domain events. Pure TypeScript.</dd>
+          <dt>Application</dt><dd>Use cases and ports (interfaces).</dd>
+          <dt>Infrastructure</dt><dd>Drizzle repositories, Better Auth.</dd>
+          <dt>Presentation</dt><dd>Controllers, Zod schemas, React UI.</dd>
+        </dl>
+
+        <h2 id="rule" data-spy>The dependency rule <a class="anc" href="#rule" aria-label="Link to this section">#</a></h2>
+        <div class="call note" role="note"><span aria-hidden="true">i</span><div><b>Note</b>ESLint fails the build when an inner layer imports an outer one. Run <code>npm run lint</code> to see it.</div></div>
+        <div class="tw"><table>
+          <thead><tr><th>Layer</th><th>May import</th><th>Must never import</th></tr></thead>
+          <tbody>
+            <tr><td>Domain</td><td>nothing</td><td>Next, React, Drizzle, Zod</td></tr>
+            <tr><td>Application</td><td>domain</td><td>Drizzle, Next</td></tr>
+            <tr><td>Infrastructure</td><td>domain, application</td><td>presentation</td></tr>
+            <tr><td>Presentation</td><td>domain, application</td><td>infrastructure</td></tr>
+          </tbody></table></div>
+
+        <h2 id="request" data-spy>A request, end to end <a class="anc" href="#request" aria-label="Link to this section">#</a></h2>
+        <p>One <span class="meth">POST</span> to <code>/api/v1/notes</code> crosses every layer. The route only wires the controller; the rest of the work happens inward.</p>
+        <div class="cb">
+          <div class="tabs" role="tablist" aria-label="Example language">
+            <button role="tab" aria-selected="true" data-lang-btn="ts">TypeScript</button>
+            <button role="tab" aria-selected="false" data-lang-btn="curl">curl</button>
+            <button class="cpy" data-copy>Copy</button>
+          </div>
+          <div data-lang-pane="ts"><pre><span class="c">// src/app/api/v1/notes/route.ts</span>
+<span class="k">export const</span> <span class="n">POST</span> = <span class="f">handle</span>(notesController.create);
+<span class="c">// controller -&gt; Zod parse -&gt; CreateNote use case -&gt; Note aggregate -&gt; DTO</span></pre></div>
+          <div data-lang-pane="curl" hidden><pre>curl -X POST localhost:3000/api/v1/notes \
+  -H <span class="s">"content-type: application/json"</span> \
+  -d <span class="s">'{"title":"Hello","body":"First note"}'</span>
+<span class="c"># 201 {"id":"...","title":"Hello"}</span></pre></div>
+        </div>
+        <div class="call warn" role="note"><span aria-hidden="true">!</span><div><b>Warning</b>Routes stay thin. Business rules live in the domain, never in <code>route.ts</code>.</div></div>
+
+        <h2 id="next" data-spy>Where to go next <a class="anc" href="#next" aria-label="Link to this section">#</a></h2>
+        <p>Continue with <a href="#article">Bounded contexts</a>, or follow <a href="#article">Add a module</a> to build your own.</p>
+
+        <div class="fb" id="fb"><span>Was this helpful?</span>
+          <button data-fb="yes">Yes</button><button data-fb="no">No</button>
+          <span role="status" id="fbMsg"></span></div>
+        <nav class="nx" aria-label="Pagination">
+          <a href="#article"><small>Previous</small>Overview</a>
+          <a href="#article"><small>Next</small>Bounded contexts</a>
+        </nav>
+      </article>
+
+      <aside class="rail" aria-label="On this page and code example">
+        <nav class="toc" aria-label="On this page">
+          <h2>On this page</h2>
+          <ol>
+            <li><a href="#layers">The four layers</a></li>
+            <li><a href="#rule">The dependency rule</a></li>
+            <li><a href="#request">A request, end to end</a></li>
+            <li><a href="#next">Where to go next</a></li>
+          </ol>
+        </nav>
+        <div class="cp" id="panel" aria-live="off">
+          <div class="pane" data-for="layers">
+            <div class="cp-h"><span class="t">Folder layout</span><span class="path">src/modules/notes</span></div>
+            <pre><span class="c">// each layer is a folder; imports point inward</span>
+domain/          <span class="c">// entities, value objects, events</span>
+application/     <span class="c">// use cases, ports</span>
+infrastructure/  <span class="c">// Drizzle repos, Better Auth</span>
+presentation/    <span class="c">// controllers, Zod, React UI</span></pre>
+          </div>
+          <div class="pane" data-for="rule" hidden>
+            <div class="cp-h"><span class="t">Enforced by ESLint</span><span class="path">npm run lint</span></div>
+            <pre><span class="c"># example: an inner layer importing an outer one</span>
+domain/note.ts
+  <span class="n">error</span>  domain must not import <span class="s">"drizzle-orm"</span>
+
+<span class="n">1 problem</span> (1 error)  <span class="c">build fails</span></pre>
+          </div>
+          <div class="pane" data-for="request" hidden>
+            <div class="cp-h"><span class="meth">POST</span><span class="path">/api/v1/notes</span></div>
+            <div class="tabs" role="tablist" aria-label="Example language">
+              <button role="tab" aria-selected="true" data-lang-btn="ts">TypeScript</button>
+              <button role="tab" aria-selected="false" data-lang-btn="curl">curl</button>
+              <button class="cpy" data-copy>Copy</button>
+            </div>
+            <div data-lang-pane="ts"><pre><span class="c">// src/app/api/v1/notes/route.ts</span>
+<span class="k">export const</span> <span class="n">POST</span> = <span class="f">handle</span>(notesController.create);
+<span class="c">// controller -&gt; Zod parse -&gt; CreateNote use case -&gt; Note aggregate -&gt; DTO</span></pre></div>
+            <div data-lang-pane="curl" hidden><pre>curl -X POST localhost:3000/api/v1/notes \
+  -H <span class="s">"content-type: application/json"</span> \
+  -d <span class="s">'{"title":"Hello","body":"First note"}'</span></pre></div>
+            <div class="res"><div class="res-h"><span class="st">201</span> Created</div>
+<pre>{
+  <span class="s">"id"</span>: <span class="s">"..."</span>,
+  <span class="s">"title"</span>: <span class="s">"Hello"</span>
+}</pre></div>
+          </div>
+          <div class="pane" data-for="next" hidden>
+            <div class="cp-h"><span class="t">Related pages</span></div>
+            <pre>architecture/contexts
+guides/add-a-module
+<span class="c">docs/architecture/README.md</span></pre>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- STUDIO -->
+    <section class="view stu" id="v-studio" hidden aria-label="Studio">
+      <div class="sbar">
+        <div class="crumb">Studio / Architecture / <b style="color:var(--text)">Layers and the dependency rule</b></div>
+        <span class="saved" id="saved" role="status">Saved just now</span>
+        <div class="menuw">
+          <button class="chipb" id="stBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Change status"><span class="pill s-pub" id="stChip">Published</span></button>
+          <div class="menu" id="stMenu" role="menu" hidden>
+            <button role="menuitem" data-st="Draft">Draft</button><button role="menuitem" data-st="In review">In review</button><button role="menuitem" data-st="Published">Published</button>
+          </div>
+        </div>
+        <button class="btn" id="openRev">Revisions</button>
+        <button class="btn" id="prev">Preview</button>
+        <button class="btn pri" id="pub">Publish</button>
+        <span class="role" title="Your role">Editor</span>
+      </div>
+      <div class="review"><span aria-hidden="true">&#9998;</span><span><b>Ana Reyes</b> requested changes on 1 block.</span><button id="showCmt" aria-expanded="false">Show comment</button></div>
+      <div class="panes">
+        <nav class="ptree" aria-label="Page tree">
+          <h2>Get started</h2><ul>
+            <li><span class="dh" aria-hidden="true">&#8942;&#8942;</span><button class="nm">Overview</button></li>
+            <li><span class="dh" aria-hidden="true">&#8942;&#8942;</span><button class="nm">Run it locally</button></li></ul>
+          <h2>Architecture</h2><ul>
+            <li aria-current="true"><span class="dh" aria-hidden="true">&#8942;&#8942;</span><button class="nm">Layers and the dependency rule</button><span class="pill s-pub">Published</span></li>
+            <li><span class="dh" aria-hidden="true">&#8942;&#8942;</span><button class="nm">Bounded contexts</button><span class="pill s-rev">In review</span></li>
+            <li><span class="dh" aria-hidden="true">&#8942;&#8942;</span><button class="nm">Errors as problem+json</button><span class="pill s-draft">Draft</span></li>
+            <li><span class="dh" aria-hidden="true">&#8942;&#8942;</span><button class="nm">Decision record 0001</button></li></ul>
+          <h2>Guides</h2><ul>
+            <li><span class="dh" aria-hidden="true">&#8942;&#8942;</span><button class="nm">Add a module</button><span class="pill s-pub">Published</span></li>
+            <li><span class="dh" aria-hidden="true">&#8942;&#8942;</span><button class="nm">Add an endpoint</button></li></ul>
+          <h2>Operations</h2><ul>
+            <li><span class="dh" aria-hidden="true">&#8942;&#8942;</span><button class="nm">Runbooks</button><span class="pill s-draft">Draft</span></li>
+            <li><span class="dh" aria-hidden="true">&#8942;&#8942;</span><button class="nm">Rollback</button><span class="pill s-pub">Published</span></li></ul>
+          <h2>Changelog</h2>
+        </nav>
+
+        <div class="ed" id="ed">
+          <div class="tb" role="toolbar" aria-label="Text formatting">
+            <button aria-label="Bold"><b>B</b></button><button aria-label="Italic"><i>I</i></button>
+            <button aria-label="Code"><code style="border:0;background:none">&lt;/&gt;</code></button><button aria-label="Link">&#128279;</button>
+          </div>
+          <div class="edw" id="edw">
+            <div class="blk"><div class="hd"><button aria-label="Add block below">+</button><button aria-label="Drag block">&#8942;&#8942;</button></div><h1 class="bc" contenteditable="true" spellcheck="false" aria-label="Title block">Layers and the dependency rule</h1></div>
+            <div class="blk"><div class="hd"><button aria-label="Add block below">+</button><button aria-label="Drag block">&#8942;&#8942;</button></div><p class="bc" contenteditable="true" aria-label="Paragraph block">The code is split into four layers. Dependencies point inward only, so the domain never knows about Next.js, the database or the web.</p></div>
+            <div class="blk"><div class="hd"><button aria-label="Add block below">+</button><button aria-label="Drag block">&#8942;&#8942;</button></div><h2 class="bc" contenteditable="true" aria-label="Heading block">The four layers</h2></div>
+            <div class="blk"><div class="hd"><button aria-label="Add block below">+</button><button aria-label="Drag block">&#8942;&#8942;</button></div><p class="bc" contenteditable="true" aria-label="Paragraph block" id="cursorBlk">Domain: entities and value objects. Application: use cases and ports (interfaces). Infrastructure: Drizzle repositories, Better Auth. Presentation: controllers, Zod schemas, React UI. Type / here for blocks.</p></div>
+            <div class="blk"><div class="hd"><button aria-label="Add block below">+</button><button aria-label="Drag block">&#8942;&#8942;</button></div>
+              <div style="position:relative;min-width:0"><div class="bc cal" contenteditable="true" aria-label="Callout block">Note: ESLint fails the build when an inner layer imports an outer one. Run npm run lint to see it.</div>
+              <button class="bubble" id="bub" aria-label="1 comment from Ana Reyes">1</button></div></div>
+            <div class="cmt" id="cmt" role="note"><b>Ana Reyes</b>: Say which command prints the error, and show one example line.</div>
+            <div class="blk"><div class="hd"><button aria-label="Add block below">+</button><button aria-label="Drag block">&#8942;&#8942;</button></div><div class="bc cod" contenteditable="true" aria-label="Code block">export const POST = handle(notesController.create);</div></div>
+            <div class="slash" id="slash" role="listbox" aria-label="Insert block" hidden></div>
+          </div>
+          <p class="hintbar">Press <kbd>/</kbd> inside the text to open the block menu. Enter inserts, Esc closes.</p>
+        </div>
+
+        <aside class="insp" aria-label="Page inspector">
+          <div class="tabs" role="tablist" aria-label="Inspector">
+            <button role="tab" aria-selected="true" data-tab="page">Page</button>
+            <button role="tab" aria-selected="false" data-tab="seo">SEO</button>
+            <button role="tab" aria-selected="false" data-tab="rev">Revisions</button>
+          </div>
+          <div data-tp="page">
+            <div class="fld"><label for="slug">Slug</label><input id="slug" value="architecture/layers"></div>
+            <div class="fld"><label for="par">Parent</label><select id="par"><option>Architecture</option><option>Get started</option><option>Guides</option></select></div>
+            <div class="fld"><label for="ico">Icon</label><select id="ico"><option>Layers</option><option>Book</option><option>Terminal</option></select></div>
+            <div class="fld"><label for="sts">Status</label><select id="sts"><option>Published</option><option>In review</option><option>Draft</option></select></div>
+          </div>
+          <div data-tp="seo" hidden>
+            <div class="fld"><label for="st">Title</label><input id="st" value="Layers and the dependency rule"></div>
+            <div class="fld"><label for="sd">Description</label><textarea id="sd" aria-describedby="sdc">The code is split into four layers. Dependencies point inward only.</textarea><div class="cnt" id="sdc"></div></div>
+            <div class="fld"><label for="si">Social image</label><input id="si" type="file"></div>
+          </div>
+          <div data-tp="rev" hidden><ul class="rv" id="rvList"></ul></div>
+        </aside>
+      </div>
+
+      <div class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="drh" hidden>
+        <header><h2 id="drh">Revisions</h2><button class="ibtn" id="closeRev" aria-label="Close revisions">&#10005;</button></header>
+        <div class="bd">
+          <ul class="rv" id="rvList2"></ul>
+          <div class="diff" aria-label="Changes between v1.2 and v1.3">
+            <div class="ctx">  ## The four layers</div>
+            <div class="del">- Domain: entities and value objects.</div>
+            <div class="add">+ Domain: entities, value objects, domain events.</div>
+            <div class="ctx">  Application: use cases and ports (interfaces).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="ov" id="ov" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Search docs">
+    <input id="q" type="text" placeholder="Search the docs" aria-label="Search" aria-controls="res" autocomplete="off" role="combobox" aria-expanded="true">
+    <ul id="res" role="listbox"></ul>
+    <div class="ft"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="mk">Mockup A: Reference <a href="../index.html">All mockups</a></div>
+
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var body=document.body,root=document.documentElement;
+
+/* theme */
+var themeBtn=$('#theme');
+function setTheme(t){root.dataset.theme=t;try{localStorage.setItem('nd-a-theme',t)}catch(e){}themeBtn.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme')}
+themeBtn.addEventListener('click',function(){setTheme(root.dataset.theme==='dark'?'light':'dark')});
+themeBtn.setAttribute('aria-label',root.dataset.theme==='dark'?'Switch to light theme':'Switch to dark theme');
+
+/* page tree */
+var TREE=[['Get started',['Overview','Run it locally']],['Architecture',['Layers and the dependency rule','Bounded contexts','Errors as problem+json','Decision record 0001']],['Guides',['Add a module','Add an endpoint']],['Operations',['Runbooks','Rollback']]];
+var tree=$('#tree'),h='';
+TREE.forEach(function(g){h+='<h2>'+g[0]+'</h2><ul>';g[1].forEach(function(n){h+='<li><a href="#article" data-n="'+n+'">'+n+'</a></li>'});h+='</ul>'});
+h+='<a class="lone" href="#article" data-n="Changelog">Changelog</a>';
+tree.innerHTML=h;
+function setActive(n){$$('a[data-n]',tree).forEach(function(a){if(a.dataset.n===n)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+tree.addEventListener('click',function(e){var a=e.target.closest('a[data-n]');if(a){setActive(a.dataset.n);closeNav()}});
+setActive('Layers and the dependency rule');
+
+/* drawer nav */
+var menuBtn=$('#menuBtn');
+function openNav(){body.classList.add('nav-open');menuBtn.setAttribute('aria-expanded','true')}
+function closeNav(){body.classList.remove('nav-open');menuBtn.setAttribute('aria-expanded','false')}
+menuBtn.addEventListener('click',function(){body.classList.contains('nav-open')?closeNav():openNav()});
+$('#scrim').addEventListener('click',closeNav);
+
+/* views */
+var V=['home','article','studio'];
+function route(){
+  var v=location.hash.replace('#','');var isView=V.indexOf(v)>-1;
+  if(!isView){ if(v&&$('#'+v)&&$('#v-article').contains($('#'+v))){v='article'}else v='home'; }
+  V.forEach(function(n){$('#v-'+n).hidden=n!==v});
+  body.dataset.view=v;
+  $$('.vtabs a').forEach(function(a){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  closeNav();
+  if(isView){window.scrollTo(0,0)}
+  document.title='Notes Docs - '+v.charAt(0).toUpperCase()+v.slice(1)+' (Mockup A)';
+  spy();
+}
+window.addEventListener('hashchange',route);
+
+/* scrollspy + code panel */
+var heads=$$('[data-spy]'),links=$$('.toc a'),panes=$$('#panel .pane'),curSpy='';
+var ticking=false;
+function spy(){
+  if(body.dataset.view!=='article')return;
+  var cur=heads[0].id,y=90;
+  heads.forEach(function(x){if(x.getBoundingClientRect().top<=y+20)cur=x.id});
+  if(window.innerHeight+window.scrollY>=document.body.scrollHeight-4)cur=heads[heads.length-1].id;
+  if(cur===curSpy)return;curSpy=cur;
+  links.forEach(function(a){if(a.getAttribute('href')==='#'+cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+  panes.forEach(function(p){p.hidden=p.dataset.for!==cur});
+}
+window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){ticking=false;spy()})}},{passive:true});
+window.addEventListener('resize',spy);
+/* keep TOC clicks inside article view without leaving it */
+links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var t=$(a.getAttribute('href'));if(t){t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}})});
+
+/* code tabs + copy */
+var lang='ts';
+function setLang(l){
+  lang=l;
+  $$('[data-lang-btn]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.langBtn===l)});
+  $$('[data-lang-pane]').forEach(function(p){p.hidden=p.dataset.langPane!==l});
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-lang-btn]');if(b){setLang(b.dataset.langBtn);return}
+  var c=e.target.closest('[data-copy]');
+  if(c){
+    var box=c.closest('.cp,.cb'),p=$('[data-lang-pane]:not([hidden]) pre',box),txt=p?p.innerText:'';
+    var done=function(){var o=c.textContent;c.textContent='Copied';setTimeout(function(){c.textContent='Copy'},1600)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,done)}else done();
+  }
+});
+$$('[role=tablist]').forEach(function(tl){tl.addEventListener('keydown',function(e){
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  var bs=$$('[data-lang-btn]',tl);if(!bs.length)return;
+  var i=bs.findIndex?bs.findIndex(function(b){return b===document.activeElement}):0;if(i<0)return;
+  var n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();n.click();
+})});
+
+/* feedback */
+$$('[data-fb]').forEach(function(b){b.addEventListener('click',function(){
+  $('#fbMsg').textContent=b.dataset.fb==='yes'?'Thanks for the feedback. Glad it helped.':'Thanks for telling us. Tell us what was missing in the next release notes.';
+  $$('[data-fb]').forEach(function(x){x.disabled=true});
+})});
+
+/* toast */
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},2200)}
+
+/* search palette */
+var DATA=[['Layers and the dependency rule','Architecture'],['Add a module','Guides'],['Decision record 0001','Architecture'],['Overview','Get started'],['Run it locally','Get started'],['Bounded contexts','Architecture'],['Errors as problem+json','Architecture'],['Add an endpoint','Guides'],['Runbooks','Operations'],['Rollback','Operations'],['Changelog','Changelog']];
+var ov=$('#ov'),q=$('#q'),res=$('#res'),sel=0,list=[],lastFocus=null;
+function render(){
+  var s=q.value.trim().toLowerCase();
+  list=s===''?DATA.slice(0,3):DATA.filter(function(d){return (d[0]+' '+d[1]).toLowerCase().indexOf(s)>-1});
+  if(s==='layer'){list=[DATA[0],DATA[1],DATA[2]]}
+  sel=0;
+  res.innerHTML=list.length?list.map(function(d,i){return '<li role="option" id="o'+i+'" data-i="'+i+'" aria-selected="'+(i===0)+'"><span>'+d[0]+'</span><small>'+d[1]+'</small></li>'}).join(''):'<li class="empty" role="option" aria-selected="false">No pages match. Try a shorter word.</li>';
+  q.setAttribute('aria-activedescendant',list.length?'o0':'');
+}
+function mark(){$$('li[data-i]',res).forEach(function(li,i){li.setAttribute('aria-selected',i===sel)});q.setAttribute('aria-activedescendant','o'+sel);var el=$('#o'+sel);if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'})}
+function openS(){lastFocus=document.activeElement;ov.hidden=false;q.value='';render();q.focus()}
+function closeS(){ov.hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function go(i){var d=list[i];if(!d)return;closeS();setActive(d[0]);location.hash='#article'}
+$('#openSearch').addEventListener('click',openS);
+q.addEventListener('input',render);
+res.addEventListener('click',function(e){var li=e.target.closest('li[data-i]');if(li)go(+li.dataset.i)});
+ov.addEventListener('mousedown',function(e){if(e.target===ov)closeS()});
+ov.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){e.preventDefault();closeS()}
+  else if(e.key==='ArrowDown'){e.preventDefault();if(list.length){sel=(sel+1)%list.length;mark()}}
+  else if(e.key==='ArrowUp'){e.preventDefault();if(list.length){sel=(sel+list.length-1)%list.length;mark()}}
+  else if(e.key==='Enter'){e.preventDefault();go(sel)}
+  else if(e.key==='Tab'){e.preventDefault();q.focus()}
+});
+
+/* studio */
+var ST={'Draft':'s-draft','In review':'s-rev','Published':'s-pub'};
+function setStatus(s){var c=$('#stChip');c.className='pill '+ST[s];c.textContent=s;$('#sts').value=s}
+var stBtn=$('#stBtn'),stMenu=$('#stMenu');
+function menuClose(){stMenu.hidden=true;stBtn.setAttribute('aria-expanded','false')}
+stBtn.addEventListener('click',function(e){e.stopPropagation();var o=stMenu.hidden;stMenu.hidden=!o;stBtn.setAttribute('aria-expanded',o);if(o){var f=$('button',stMenu);f.focus()}});
+stMenu.addEventListener('click',function(e){var b=e.target.closest('[data-st]');if(b){setStatus(b.dataset.st);menuClose();stBtn.focus();toast('Status set to '+b.dataset.st)}});
+stMenu.addEventListener('keydown',function(e){
+  var bs=$$('button',stMenu),i=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();bs[(i+1)%bs.length].focus()}
+  if(e.key==='ArrowUp'){e.preventDefault();bs[(i+bs.length-1)%bs.length].focus()}
+  if(e.key==='Escape'){menuClose();stBtn.focus()}
+});
+document.addEventListener('click',function(e){if(!e.target.closest('.menuw'))menuClose()});
+$('#sts').addEventListener('change',function(){setStatus(this.value)});
+$('#pub').addEventListener('click',function(){setStatus('Published');toast('Published')});
+$('#prev').addEventListener('click',function(){toast('Preview opened in a new tab (mockup)')});
+var cmtBtn=$('#showCmt');
+function toggleCmt(){var c=$('#cmt'),on=!c.classList.contains('on');c.classList.toggle('on',on);cmtBtn.setAttribute('aria-expanded',on);cmtBtn.textContent=on?'Hide comment':'Show comment'}
+cmtBtn.addEventListener('click',toggleCmt);$('#bub').addEventListener('click',toggleCmt);
+/* inspector tabs */
+$$('.insp [data-tab]').forEach(function(b){b.addEventListener('click',function(){
+  $$('.insp [data-tab]').forEach(function(x){x.setAttribute('aria-selected',x===b)});
+  $$('.insp [data-tp]').forEach(function(p){p.hidden=p.dataset.tp!==b.dataset.tab});
+})});
+function cnt(){var d=$('#sd'),n=d.value.length,c=$('#sdc');c.textContent=n+' / 160 characters';c.classList.toggle('over',n>160)}
+$('#sd').addEventListener('input',cnt);cnt();
+/* revisions */
+var REV=[['v1.3','Maya Ortiz','today 10:42','current'],['v1.2','Jonas Weber','yesterday',''],['v1.1','Maya Ortiz','3 days ago','']];
+var rvh=REV.map(function(r){return '<li><button><b>'+r[0]+'</b> '+r[1]+(r[3]?' <span class="pill s-pub">current</span>':'')+'<small>'+r[2]+'</small></button></li>'}).join('');
+$('#rvList').innerHTML=rvh;$('#rvList2').innerHTML=rvh;
+var drawer=$('#drawer'),revOpener=null;
+function openRev(){revOpener=document.activeElement;drawer.hidden=false;$('#closeRev').focus()}
+function closeRev(){drawer.hidden=true;if(revOpener&&revOpener.focus)revOpener.focus()}
+$('#openRev').addEventListener('click',openRev);$('#closeRev').addEventListener('click',closeRev);
+$('#rvList').addEventListener('click',function(e){if(e.target.closest('button'))openRev()});
+$$('.ptree .nm').forEach(function(b){b.addEventListener('click',function(){$$('.ptree li').forEach(function(l){l.removeAttribute('aria-current')});b.parentNode.setAttribute('aria-current','true')})});
+/* slash menu */
+var BLOCKS=[['H','Heading'],['P','Paragraph'],['!','Callout'],['{}','Code block'],['#','Table'],['Im','Image'],['--','Divider']];
+var slash=$('#slash'),sIdx=0,sBlock=null;
+slash.innerHTML='<div class="h">Insert block</div>'+BLOCKS.map(function(b,i){return '<button role="option" tabindex="-1" data-b="'+i+'" aria-selected="'+(i===0)+'"><i>'+b[0]+'</i>'+b[1]+'</button>'}).join('');
+function slashMark(){$$('button',slash).forEach(function(b,i){b.setAttribute('aria-selected',i===sIdx)})}
+function slashOpen(blk){
+  sBlock=blk;sIdx=0;slashMark();
+  var wr=$('#edw').getBoundingClientRect(),sel=window.getSelection(),r=null;
+  if(sel&&sel.rangeCount){r=sel.getRangeAt(0).getClientRects()[0]}
+  var br=blk.getBoundingClientRect(),top=(r&&r.height?r.bottom:br.bottom)-wr.top+4,left=Math.max(0,Math.min((r&&r.width!==undefined&&r.left?r.left:br.left)-wr.left,wr.width-240));
+  slash.style.top=top+'px';slash.style.left=left+'px';slash.hidden=false;
+}
+function slashClose(){slash.hidden=true}
+function slashInsert(i){
+  var name=BLOCKS[i][1],host=sBlock.closest('.blk')||sBlock,n=document.createElement('div');
+  n.className='blk';
+  n.innerHTML='<div class="hd"><button aria-label="Add block below">+</button><button aria-label="Drag block">&#8942;&#8942;</button></div><'+(name==='Heading'?'h2':'p')+' class="bc" contenteditable="true" aria-label="'+name+' block">'+(name==='Divider'?'&#8212;&#8212;&#8212;&#8212;':'New '+name.toLowerCase())+'</'+(name==='Heading'?'h2':'p')+'>';
+  host.parentNode.insertBefore(n,host.nextSibling);slashClose();var el=$('.bc',n);el.focus();toast(name+' block added');
+}
+$('#ed').addEventListener('keydown',function(e){
+  var t=e.target;
+  if(!slash.hidden){
+    if(e.key==='ArrowDown'){e.preventDefault();sIdx=(sIdx+1)%BLOCKS.length;slashMark();return}
+    if(e.key==='ArrowUp'){e.preventDefault();sIdx=(sIdx+BLOCKS.length-1)%BLOCKS.length;slashMark();return}
+    if(e.key==='Enter'){e.preventDefault();slashInsert(sIdx);return}
+    if(e.key==='Escape'||e.key==='/'){e.preventDefault();slashClose();return}
+  }
+  if(e.key==='/'&&t.isContentEditable&&!e.ctrlKey&&!e.metaKey){e.preventDefault();slashOpen(t)}
+});
+slash.addEventListener('mousedown',function(e){e.preventDefault()});
+slash.addEventListener('click',function(e){var b=e.target.closest('[data-b]');if(b)slashInsert(+b.dataset.b)});
+$('#ed').addEventListener('focusout',function(e){if(!slash.contains(e.relatedTarget))slashClose()});
+
+/* global keys */
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ov.hidden?openS():closeS();return}
+  if(e.key==='/'&&ov.hidden){
+    var t=e.target,tag=(t.tagName||'').toLowerCase();
+    if(t.isContentEditable||tag==='input'||tag==='textarea'||tag==='select')return;
+    e.preventDefault();openS();return;
+  }
+  if(e.key==='Escape'){
+    if(!drawer.hidden){closeRev();return}
+    if(body.classList.contains('nav-open'))closeNav();
+  }
+});
+
+setLang('ts');
+route();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes Docs (layout study: Next.js docs)</title>
+<script>try{var t=localStorage.getItem('g-theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
+<style>
+:root{--bg:#fff;--bg2:#fafafa;--fg:#171717;--mut:#666;--line:#ebebeb;--hov:#f2f2f2;--act:#ededed;--link:#0068d6;--btn:#171717;--btnfg:#fff;--warn:#fff8e6;--hdr:64px;--side:300px;--toc:268px}
+[data-theme=dark]{--bg:#000;--bg2:#0a0a0a;--fg:#ededed;--mut:#a1a1a1;--line:#242424;--hov:#161616;--act:#1f1f1f;--link:#52a8ff;--btn:#ededed;--btnfg:#000;--warn:#1a1500}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+kbd{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--mut);background:var(--bg2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* header */
+header.top{position:sticky;top:0;z-index:40;height:var(--hdr);background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:0 24px}
+.brand{font-weight:600;text-decoration:none;font-size:16px;letter-spacing:-.01em}
+header nav.main{display:flex;gap:4px}
+header nav.main a{padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--mut);font-size:14px}
+header nav.main a:hover,header nav.main a[aria-current]{color:var(--fg);background:var(--hov)}
+.sp{flex:1}
+.search{display:flex;align-items:center;gap:10px;height:36px;min-width:240px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--mut);font-size:14px}
+.search:hover{border-color:var(--mut)}
+.search kbd{margin-left:auto}
+.icon{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--mut)}
+.icon:hover{background:var(--hov);color:var(--fg)}
+.menu-btn{display:none}
+/* shell */
+.shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--toc);max-width:1500px;margin:0 auto}
+aside.side{position:sticky;top:var(--hdr);height:calc(100vh - var(--hdr));overflow:auto;padding:36px 12px 24px 24px;font-size:14px}
+.side .sw{display:flex;align-items:center;justify-content:space-between;width:100%;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:20px;color:var(--fg)}
+.side h2{font-size:12px;font-weight:600;color:var(--mut);margin:20px 10px 6px}
+.side ul{list-style:none;margin:0;padding:0}
+.side a,.side .it{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--mut);cursor:pointer;line-height:1.4}
+.side a:hover,.side .it:hover{background:var(--hov);color:var(--fg)}
+.side a[aria-current=page],.side .it[aria-current=page]{background:var(--act);color:var(--fg);font-weight:500}
+.side .st{margin-left:auto;font-size:12px;color:var(--mut)}
+main{padding:56px 32px 80px;min-width:0}
+.col{max-width:900px;margin:0 auto}
+aside.toc{position:sticky;top:var(--hdr);height:calc(100vh - var(--hdr));padding:36px 16px 24px 0;font-size:14px;overflow:auto}
+.toc h2{font-size:13px;font-weight:600;margin:0 0 10px}
+.toc ul{list-style:none;margin:0;padding:0 0 0 0;border-left:1px solid var(--line)}
+.toc a{display:block;padding:4px 0 4px 14px;margin-left:-1px;border-left:1px solid transparent;color:var(--mut);text-decoration:none}
+.toc a:hover{color:var(--fg)}
+.toc a.on{color:var(--fg);border-left-color:var(--fg)}
+.toc a.sub{padding-left:28px}
+.toc .acts{margin-top:24px;display:flex;flex-direction:column;gap:2px}
+.toc .acts button{text-align:left;padding:4px 0;color:var(--mut)}
+.toc .acts button:hover{color:var(--fg)}
+/* article */
+.view{display:none}.view.on{display:block}
+.crumbs{font-size:14px;color:var(--mut);margin-bottom:16px}
+.crumbs a{text-decoration:none}.crumbs a:hover{color:var(--fg)}
+.titlerow{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+h1{font-size:28px;line-height:1.25;font-weight:600;margin:0 0 8px;letter-spacing:-.02em}
+.btns{display:flex;gap:8px;flex:none}
+.btn{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:6px;font-size:14px;background:var(--bg);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--hov)}
+.btn.pri{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
+.btn.pri:hover{opacity:.85;background:var(--btn)}
+.lead{color:var(--mut);margin:0 0 32px}
+h2.h{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:48px 0 12px;line-height:1.3}
+h2.h a.anc{opacity:0;margin-left:8px;color:var(--mut);text-decoration:none;font-weight:400}
+h2.h:hover a.anc{opacity:1}
+p{margin:0 0 16px}
+code{font:.875em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.good{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:24px 0;background:var(--bg2);font-size:15px}
+.good b{font-weight:600}
+.good.warn{background:var(--warn)}
+table{border-collapse:collapse;width:100%;margin:24px 0;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px}
+.code{border:1px solid var(--line);border-radius:8px;margin:24px 0;overflow:hidden;background:var(--bg2)}
+.code .bar{display:flex;align-items:center;gap:4px;height:40px;padding:0 8px 0 4px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.code .bar .tab{padding:4px 10px;border-radius:6px}
+.code .bar .tab[aria-selected=true]{color:var(--fg);background:var(--act)}
+.code .bar .cp{margin-left:auto;display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border-radius:6px}
+.code .bar .cp:hover{background:var(--hov);color:var(--fg)}
+pre{margin:0;padding:14px 16px;overflow:auto;font:13.5px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2}
+.c{color:var(--mut)}
+.foot{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut)}
+.fb{display:flex;align-items:center;gap:8px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}
+.pn a{border:1px solid var(--line);border-radius:8px;padding:12px 16px;text-decoration:none;display:block}
+.pn a:hover{background:var(--hov)}
+.pn small{display:block;color:var(--mut);font-size:13px}
+.pn a:last-child{text-align:right}
+/* home */
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:24px 0}
+.home-grid a{padding:16px;text-decoration:none;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.home-grid a:hover{background:var(--hov)}
+.home-grid b{display:block;font-weight:600}
+.home-grid span{color:var(--mut);font-size:14px}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+ul.clean time{color:var(--mut);font-size:14px;width:96px;flex:none}
+/* studio */
+.studio-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px}
+.tbar{display:flex;align-items:center;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+.tbar .save{color:var(--mut);font-size:14px;margin-right:auto}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:2px}
+.dot.pub{background:#18a957}.dot.rev{background:#f5a623}
+.statusbtn{position:relative}
+.pop{position:absolute;top:36px;left:0;z-index:20;min-width:160px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.pop.on{display:block}
+.pop button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:6px 8px;border-radius:6px;font-size:14px}
+.pop button:hover{background:var(--hov)}
+.editor{outline:none;min-height:420px}
+.editor [contenteditable]:focus{outline:none}
+.blk{position:relative;padding:2px 0}
+.blk .h{position:absolute;left:-44px;top:4px;display:flex;gap:2px;color:var(--mut);opacity:0;font-size:14px}
+.blk:hover .h{opacity:1}
+.slash{position:absolute;z-index:30;width:240px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.slash.on{display:block}
+.slash button{display:block;width:100%;text-align:left;padding:6px 8px;border-radius:6px;font-size:14px}
+.slash button[aria-selected=true],.slash button:hover{background:var(--act)}
+.panel{font-size:14px}
+.tabs2{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs2 button{padding:8px 10px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs2 button[aria-selected=true]{color:var(--fg);border-color:var(--fg)}
+.panel label{display:block;font-weight:500;margin:12px 0 4px}
+.panel input,.panel textarea,.panel select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.panel .cnt{color:var(--mut);font-size:12px;text-align:right}
+.rev{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;width:100%;text-align:left}
+.rev:hover{background:var(--hov)}
+.diff{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;margin-top:12px;overflow:hidden}
+.diff div{padding:2px 10px}
+.diff .rm{background:rgba(224,0,0,.12)}.diff .ad{background:rgba(24,169,87,.15)}
+/* palette + toast */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:100}
+.ov.on{display:flex}
+.pal{width:min(560px,92vw);background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px;font:inherit;background:transparent;color:var(--fg);outline:none}
+.pal ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
+.pal li{padding:8px 10px;border-radius:6px;display:flex;justify-content:space-between;cursor:pointer}
+.pal li small{color:var(--mut)}
+.pal li[aria-selected=true]{background:var(--act)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--btn);color:var(--btnfg);padding:8px 14px;border-radius:8px;font-size:14px;display:none;z-index:120}
+.toast.on{display:block}
+.badge{position:fixed;left:12px;bottom:12px;font-size:12px;color:var(--mut);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;z-index:60}
+.badge a{color:var(--link)}
+.scrim{display:none}
+@media (max-width:1180px){.shell{grid-template-columns:var(--side) minmax(0,1fr)}aside.toc{display:none}}
+@media (max-width:860px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ aside.side{position:fixed;left:0;top:var(--hdr);bottom:0;width:min(300px,86vw);background:var(--bg);border-right:1px solid var(--line);z-index:50;transform:translateX(-100%);padding-left:16px;height:auto}
+ body.nav aside.side{transform:none}
+ body.nav .scrim{display:block;position:fixed;inset:var(--hdr) 0 0 0;background:rgba(0,0,0,.4);z-index:45}
+ .menu-btn{display:grid}
+ header nav.main,.search span.t{display:none}
+ .search{min-width:0;flex:1}
+ main{padding:32px 16px 80px}
+ .titlerow{flex-direction:column}
+ .studio-wrap{grid-template-columns:1fr}
+ .blk .h{display:none}
+ .pn{grid-template-columns:1fr}
+}
+@media print{header.top,aside,.badge,.foot .fb,.btns{display:none!important}.shell{display:block}}
+</style>
+</head>
+<body>
+<a class="sr" href="#content">Skip to content</a>
+<header class="top">
+  <button class="icon menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <a class="brand" href="#home">Notes Docs</a>
+  <nav class="main" aria-label="Primary">
+    <a href="#home" data-v="home">Docs</a>
+    <a href="#article" data-v="article">Architecture</a>
+    <a href="#studio" data-v="studio">Studio</a>
+  </nav>
+  <div class="sp"></div>
+  <button class="search" id="openSearch" aria-label="Search documentation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="t">Search documentation...</span><kbd>Ctrl K</kbd></button>
+  <button class="icon" id="themeBtn" aria-label="Toggle theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="shell">
+  <aside class="side" aria-label="Documentation" id="side"></aside>
+  <main id="content" tabindex="-1">
+    <div class="col">
+
+    <!-- HOME -->
+    <section class="view" id="v-home" aria-labelledby="h-home">
+      <h1 id="h-home">Notes Docs</h1>
+      <p class="lead">How this project is built, and how to change it safely. Use the sidebar to browse, or press <kbd>Ctrl K</kbd> to search.</p>
+      <div class="home-grid">
+        <a href="#article"><b>Get started</b><span>Run it locally and learn the layout.</span></a>
+        <a href="#article"><b>Architecture</b><span>Layers, bounded contexts and errors.</span></a>
+        <a href="#article"><b>Guides</b><span>Add a module or an endpoint.</span></a>
+        <a href="#article"><b>Operations</b><span>Runbooks and rollback.</span></a>
+      </div>
+      <h2 class="h" style="margin-top:40px">Latest changes</h2>
+      <ul class="clean">
+        <li><time>2026-12-21</time><a href="#article">Docker setup for dev and production</a></li>
+        <li><time>2026-12-21</time><a href="#article">Knowledge graph added</a></li>
+        <li><time>2026-12-21</time><a href="#article">Architecture skeleton</a></li>
+      </ul>
+    </section>
+
+    <!-- ARTICLE -->
+    <section class="view" id="v-article" aria-labelledby="h-art">
+      <div class="crumbs"><a href="#home">Docs</a> / <a href="#article">Architecture</a></div>
+      <div class="titlerow">
+        <h1 id="h-art">Layers and the dependency rule</h1>
+        <div class="btns"><button class="btn" id="copyPage">Copy page</button><button class="btn" data-toast="Edit opens the Studio in the real product" id="askBtn">Edit page</button></div>
+      </div>
+      <p class="lead">The code is split into four layers. Dependencies point inward only, so the domain never knows about Next.js, the database or the web.</p>
+
+      <h2 class="h" id="layers">The four layers<a class="anc" href="#article" aria-label="Link to section">#</a></h2>
+      <p><b>Domain</b> holds entities, value objects and domain events, in pure TypeScript. <b>Application</b> holds use cases and ports (interfaces). <b>Infrastructure</b> holds the Drizzle repositories and Better Auth. <b>Presentation</b> holds controllers, Zod schemas and the React UI.</p>
+
+      <h2 class="h" id="rule">The dependency rule<a class="anc" href="#article" aria-label="Link to section">#</a></h2>
+      <div class="good"><b>Good to know:</b> ESLint fails the build when an inner layer imports an outer one. Run <code>npm run lint</code> to see it.</div>
+      <table>
+        <thead><tr><th>Layer</th><th>May import</th><th>Must never import</th></tr></thead>
+        <tbody>
+          <tr><td>Domain</td><td>nothing</td><td>Next, React, Drizzle, Zod</td></tr>
+          <tr><td>Application</td><td>domain</td><td>Drizzle, Next</td></tr>
+          <tr><td>Infrastructure</td><td>domain, application</td><td>presentation</td></tr>
+          <tr><td>Presentation</td><td>domain, application</td><td>infrastructure</td></tr>
+        </tbody>
+      </table>
+
+      <h2 class="h" id="request">A request, end to end<a class="anc" href="#article" aria-label="Link to section">#</a></h2>
+      <div class="code" id="codeBox">
+        <div class="bar" role="tablist" aria-label="Code language">
+          <button class="tab" role="tab" aria-selected="true" data-t="ts">route.ts</button>
+          <button class="tab" role="tab" aria-selected="false" data-t="sh">Terminal</button>
+          <button class="cp" id="cpBtn" aria-label="Copy code">Copy</button>
+        </div>
+<pre id="codeTs"><span class="c">// src/app/api/v1/notes/route.ts</span>
+export const POST = handle(notesController.create);
+<span class="c">// controller -> Zod parse -> CreateNote use case -> Note aggregate -> DTO</span></pre>
+<pre id="codeSh" hidden>curl -X POST localhost:3000/api/v1/notes \
+  -H "content-type: application/json" \
+  -d '{"title":"Hello","body":"First note"}'
+<span class="c"># 201 {"id":"...","title":"Hello"}</span></pre>
+      </div>
+      <div class="good warn"><b>Good to know:</b> routes stay thin. Business rules live in the domain, never in <code>route.ts</code>.</div>
+
+      <h2 class="h" id="next">Where to go next<a class="anc" href="#article" aria-label="Link to section">#</a></h2>
+      <p>Read <a href="#article" style="color:var(--link)">Bounded contexts</a>, then follow <a href="#article" style="color:var(--link)">Add a module</a>.</p>
+
+      <div class="foot">
+        <span>Last updated December 21, 2026</span>
+        <span class="fb" id="fb">Was this helpful? <button class="btn" data-fb="y">Yes</button><button class="btn" data-fb="n">No</button></span>
+      </div>
+      <nav class="pn" aria-label="Pagination">
+        <a href="#article"><small>Previous</small>Overview</a>
+        <a href="#article"><small>Next</small>Bounded contexts</a>
+      </nav>
+    </section>
+
+    <!-- STUDIO -->
+    <section class="view" id="v-studio" aria-labelledby="h-stu">
+      <div class="crumbs"><a href="#studio">Studio</a> / Architecture / Layers and the dependency rule</div>
+      <div class="tbar">
+        <span class="save" id="saveState" role="status">Saved just now</span>
+        <span class="statusbtn"><button class="btn" id="stBtn" aria-haspopup="true" aria-expanded="false"><span class="dot pub" id="stDot"></span><span id="stTxt">Published</span></button>
+          <span class="pop" id="stPop"><button data-s="Draft" data-c="">Draft</button><button data-s="In review" data-c="rev">In review</button><button data-s="Published" data-c="pub">Published</button></span></span>
+        <button class="btn" data-toast="Preview opens the public page">Preview</button>
+        <button class="btn pri" id="pubBtn">Publish</button>
+      </div>
+      <div class="studio-wrap">
+        <div>
+          <h1 id="h-stu" contenteditable="true" spellcheck="false" aria-label="Page title">Layers and the dependency rule</h1>
+          <div class="editor" id="editor" style="position:relative">
+            <div class="blk"><span class="h" aria-hidden="true">+ &#8942;</span><div contenteditable="true" aria-label="Paragraph">The code is split into four layers. Dependencies point inward only. Type <b>/</b> on an empty line to add a block.</div></div>
+            <div class="blk"><span class="h" aria-hidden="true">+ &#8942;</span><div contenteditable="true" aria-label="Paragraph"><b>Domain</b> holds entities, value objects and domain events.</div></div>
+            <div class="blk"><span class="h" aria-hidden="true">+ &#8942;</span><div contenteditable="true" id="emptyBlk" aria-label="Empty block, type slash for commands"></div></div>
+            <div class="slash" id="slash" role="listbox" aria-label="Insert block">
+              <button role="option" aria-selected="true">Heading</button><button role="option" aria-selected="false">Paragraph</button><button role="option" aria-selected="false">Callout</button><button role="option" aria-selected="false">Code block</button><button role="option" aria-selected="false">Table</button><button role="option" aria-selected="false">Image</button><button role="option" aria-selected="false">Divider</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="tabs2" role="tablist"><button role="tab" aria-selected="true" data-p="pg">Page</button><button role="tab" aria-selected="false" data-p="seo">SEO</button><button role="tab" aria-selected="false" data-p="rv">Revisions</button></div>
+          <div id="p-pg">
+            <label for="slug">Slug</label><input id="slug" value="architecture/layers">
+            <label for="par">Parent</label><select id="par"><option>Architecture</option><option>Guides</option><option>Operations</option></select>
+          </div>
+          <div id="p-seo" hidden>
+            <label for="st">Title</label><input id="st" value="Layers and the dependency rule">
+            <label for="sd">Description</label><textarea id="sd" rows="4" maxlength="160">How the four layers depend on each other, and how ESLint enforces the rule.</textarea><div class="cnt"><span id="cnt">0</span>/160</div>
+          </div>
+          <div id="p-rv" hidden>
+            <button class="rev" data-d="1"><span>v1.3 Maya Ortiz</span><span style="color:var(--mut)">Today 10:42</span></button>
+            <button class="rev" data-d="1"><span>v1.2 Jonas Weber</span><span style="color:var(--mut)">Yesterday</span></button>
+            <button class="rev" data-d="1"><span>v1.1 Maya Ortiz</span><span style="color:var(--mut)">3 days ago</span></button>
+            <div class="diff" id="diff" hidden><div class="rm">- Domain: entities and value objects.</div><div class="ad">+ Domain: entities, value objects, domain events.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    </div>
+  </main>
+  <aside class="toc" id="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul id="tocList"></ul>
+    <div class="acts"><button id="topBtn">Scroll to top</button></div>
+  </aside>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="pal"><input id="q" placeholder="Search documentation..." aria-label="Search documentation" autocomplete="off"><ul id="res" role="listbox"></ul></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="badge">Layout study: Next.js docs. <a href="../index.html">Back</a></div>
+
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var tree=[["Get started",["Overview","Run it locally"]],["Architecture",["Layers and the dependency rule","Bounded contexts","Errors as problem+json","Decision record 0001"]],["Guides",["Add a module","Add an endpoint"]],["Operations",["Runbooks","Rollback"]],["Changelog",[]]];
+var stat={"Layers and the dependency rule":"Published","Bounded contexts":"In review","Errors as problem+json":"Draft","Add a module":"Published","Runbooks":"Draft","Rollback":"Published"};
+var view='home';
+function buildSide(){
+  var h='<button class="sw" type="button" aria-label="Version">v1.3 (current)<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>';
+  tree.forEach(function(g){
+    h+='<h2>'+g[0]+'</h2><ul>';
+    if(!g[1].length)h+='<li><a href="#home">'+g[0]+'</a></li>';
+    g[1].forEach(function(p){
+      var cur=p==="Layers and the dependency rule"&&view!=='home'&&view!=='studio-none';
+      var s=view==='studio'&&stat[p]?'<span class="st">'+stat[p]+'</span>':'';
+      h+='<li><a href="#'+(view==='studio'?'studio':'article')+'"'+(cur?' aria-current="page"':'')+'>'+p+s+'</a></li>';
+    });
+    h+='</ul>';
+  });
+  $('#side').innerHTML=h;
+}
+function buildToc(){
+  var l=$('#tocList');l.innerHTML='';
+  if(view==='article'){
+    $$('#v-article h2.h').forEach(function(h){var a=document.createElement('a');a.href='#'+h.id;a.textContent=h.childNodes[0].textContent;a.dataset.id=h.id;a.addEventListener('click',function(e){e.preventDefault();h.scrollIntoView();});var li=document.createElement('li');li.appendChild(a);l.appendChild(li)});
+  }
+  $('#toc').style.visibility=view==='article'?'visible':'hidden';
+}
+function setView(v){
+  if(['home','article','studio'].indexOf(v)<0)v='home';
+  view=v;
+  $$('.view').forEach(function(e){e.classList.toggle('on',e.id==='v-'+v)});
+  $$('header nav.main a').forEach(function(a){a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  document.body.classList.remove('nav');
+  buildSide();buildToc();window.scrollTo(0,0);
+  document.title=({home:'Notes Docs',article:'Layers and the dependency rule - Notes Docs',studio:'Studio - Notes Docs'})[v];
+}
+window.addEventListener('hashchange',function(){setView(location.hash.slice(1))});
+/* scrollspy */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){$$('#tocList a').forEach(function(a){a.classList.toggle('on',a.dataset.id===e.target.id)})}})},{rootMargin:'-90px 0px -65% 0px'});
+$$('#v-article h2.h').forEach(function(h){io.observe(h)});
+/* theme */
+$('#themeBtn').addEventListener('click',function(){var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('g-theme',t)}catch(e){}});
+/* mobile nav */
+$('#menuBtn').addEventListener('click',function(){var o=document.body.classList.toggle('nav');this.setAttribute('aria-expanded',o)});
+$('#scrim').addEventListener('click',function(){document.body.classList.remove('nav')});
+/* toast */
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2200)}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-toast]');if(b)toast(b.dataset.toast)});
+/* code tabs + copy */
+$$('#codeBox .tab').forEach(function(t){t.addEventListener('click',function(){$$('#codeBox .tab').forEach(function(x){x.setAttribute('aria-selected',x===t)});$('#codeTs').hidden=t.dataset.t!=='ts';$('#codeSh').hidden=t.dataset.t!=='sh'})});
+function copyText(s,ok){function done(){ok&&ok()}try{navigator.clipboard.writeText(s).then(done,done)}catch(e){done()}}
+$('#cpBtn').addEventListener('click',function(){var b=this,p=$('#codeTs').hidden?$('#codeSh'):$('#codeTs');copyText(p.textContent,function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)})});
+$('#copyPage').addEventListener('click',function(){copyText($('#v-article').innerText,function(){toast('Page copied as text')})});
+$('#topBtn').addEventListener('click',function(){window.scrollTo(0,0)});
+$('#fb').addEventListener('click',function(e){if(e.target.dataset.fb)this.textContent='Thanks for the feedback.'});
+/* palette */
+var items=[["Layers and the dependency rule","Architecture","#article"],["Add a module","Guides","#article"],["Decision record 0001","Architecture","#article"],["Bounded contexts","Architecture","#article"],["Runbooks","Operations","#article"],["Studio","Admin","#studio"]];
+var sel=0,last=null;
+function render(){var q=$('#q').value.toLowerCase();var r=items.filter(function(i){return i[0].toLowerCase().indexOf(q)>-1||i[1].toLowerCase().indexOf(q)>-1});sel=Math.min(sel,Math.max(r.length-1,0));$('#res').innerHTML=r.length?r.map(function(i,n){return '<li role="option" data-h="'+i[2]+'" aria-selected="'+(n===sel)+'"><span>'+i[0]+'</span><small>'+i[1]+'</small></li>'}).join(''):'<li><small>No results. Try a shorter word.</small></li>'}
+function openP(){last=document.activeElement;$('#ov').classList.add('on');$('#q').value='';sel=0;render();$('#q').focus()}
+function closeP(){$('#ov').classList.remove('on');last&&last.focus&&last.focus()}
+$('#openSearch').addEventListener('click',openP);
+$('#q').addEventListener('input',function(){sel=0;render()});
+$('#res').addEventListener('click',function(e){var li=e.target.closest('li[data-h]');if(li){location.hash=li.dataset.h;closeP()}});
+$('#ov').addEventListener('mousedown',function(e){if(e.target===this)closeP()});
+document.addEventListener('keydown',function(e){
+  var open=$('#ov').classList.contains('on');
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open?closeP():openP();return}
+  var tag=(document.activeElement||{}).tagName,ed=document.activeElement&&document.activeElement.isContentEditable;
+  if(e.key==='/'&&!open&&tag!=='INPUT'&&tag!=='TEXTAREA'&&!ed){e.preventDefault();openP();return}
+  if(open){
+    var n=$$('#res li[data-h]').length;
+    if(e.key==='Escape'){closeP()}
+    else if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,n-1);render()}
+    else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);render()}
+    else if(e.key==='Enter'){var li=$$('#res li[data-h]')[sel];if(li){location.hash=li.dataset.h;closeP()}}
+    else if(e.key==='Tab'){e.preventDefault();$('#q').focus()}
+  }
+});
+/* studio */
+var sl=$('#slash'),ssel=0;
+function slOpen(el){var r=el.getBoundingClientRect(),p=$('#editor').getBoundingClientRect();sl.style.left='0px';sl.style.top=(r.bottom-p.top+4)+'px';sl.classList.add('on')}
+$('#editor').addEventListener('input',function(e){var t=e.target;if(t.id==='emptyBlk'||t.getAttribute&&t.getAttribute('contenteditable')){if(t.textContent==='/')slOpen(t);else sl.classList.remove('on')}$('#saveState').textContent='Saving...';clearTimeout(window._sv);window._sv=setTimeout(function(){$('#saveState').textContent='Saved just now'},700)});
+$('#editor').addEventListener('keydown',function(e){if(!sl.classList.contains('on'))return;var b=$$('button',sl);if(e.key==='Escape'){sl.classList.remove('on')}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ssel=(ssel+(e.key==='ArrowDown'?1:-1)+b.length)%b.length;b.forEach(function(x,i){x.setAttribute('aria-selected',i===ssel)})}else if(e.key==='Enter'){e.preventDefault();pick(b[ssel])}});
+function pick(b){sl.classList.remove('on');$('#emptyBlk').textContent='';toast(b.textContent+' block added (mockup)')}
+sl.addEventListener('mousedown',function(e){var b=e.target.closest('button');if(b){e.preventDefault();pick(b)}});
+$('#stBtn').addEventListener('click',function(){var o=$('#stPop').classList.toggle('on');this.setAttribute('aria-expanded',o)});
+$('#stPop').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$('#stTxt').textContent=b.dataset.s;$('#stDot').className='dot '+b.dataset.c;this.classList.remove('on')});
+$('#pubBtn').addEventListener('click',function(){$('#stTxt').textContent='Published';$('#stDot').className='dot pub';toast('Published')});
+$$('.tabs2 button').forEach(function(b){b.addEventListener('click',function(){$$('.tabs2 button').forEach(function(x){x.setAttribute('aria-selected',x===b)});['pg','seo','rv'].forEach(function(k){$('#p-'+k).hidden=k!==b.dataset.p})})});
+$('#sd').addEventListener('input',function(){$('#cnt').textContent=this.value.length});$('#cnt').textContent=$('#sd').value.length;
+$$('.rev').forEach(function(r){r.addEventListener('click',function(){$('#diff').hidden=false})});
+setView(location.hash.slice(1)||'home');
+})();
+</script>
+</body>
+</html>

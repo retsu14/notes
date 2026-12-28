@@ -1,31 +1,31 @@
 name: notes-dev
 
-# Development stack. `db` is the local Postgres (dev + tests); Neon is the deployed database and
-# agents never connect to it. Production: see docker-compose.prod.yml.
-#
-#   npm run db:up                         -> database only (run `npm run dev` on the host)
-#   docker compose --profile app up -d    -> database + the Next dev server in a container
 services:
-  db:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: notes
-      POSTGRES_PASSWORD: notes
-      POSTGRES_DB: notes
-    ports:
-      - "127.0.0.1:5433:5432"
+  transfer-courses:
+    profiles: ["tools"]
+    image: notes-app-dev
+    build:
+      context: .
+      target: development
+    init: true
+    command: ["node", "scripts/transfer-courses.mjs"]
     volumes:
-      - notes_pgdata:/var/lib/postgresql/data
-      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U notes -d notes"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+      - ./scripts:/app/scripts:ro
+      - ./drizzle:/app/drizzle:ro
+      - type: bind
+        source: ./.env.local
+        target: /run/development.env
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./.notebook/setup.json
+        target: /run/development.json
+        read_only: true
+        bind:
+          create_host_path: false
 
   app:
-    profiles: ["app"]
     build:
       context: .
       dockerfile: Dockerfile
@@ -33,16 +33,14 @@ services:
     image: notes-app-dev
     init: true
     restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
     env_file:
-      - path: .env.development
+      # Private development owner ID. An explicit .env.local setting takes priority.
+      - path: .notebook/owner.config
         required: false
+      - path: .env.local
+        required: true
     environment:
       NODE_ENV: development
-      # Inside the compose network the database is `db:5432`, not localhost:5433.
-      DATABASE_URL: postgres://notes:notes@db:5432/notes
       BETTER_AUTH_URL: http://localhost:${APP_PORT:-3000}
       WATCHPACK_POLLING: ${WATCHPACK_POLLING:-true}
     ports:

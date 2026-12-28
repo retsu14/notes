@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 
 const schema = z.object({
+  DOCS_OWNER_ID: z.string().trim().optional(),
   DATABASE_URL: z.string().min(1),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url(),

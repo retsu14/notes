@@ -1,0 +1,65 @@
+.scene {
+  position: relative;
+  width: 100%;
+  pointer-events: none;
+}
+
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 78% 11% 0;
+  background: radial-gradient(ellipse, #57228c40, transparent 70%);
+}
+
+.book {
+  position: relative;
+}
+
+.book svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.leaf {
+  transform-origin: 220px 194px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .book {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .leaf {
+    animation: turn 6s ease-in-out infinite;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-2%);
+  }
+}
+
+/* The leaf pivots at the gutter. Exchange sheets while flat on the spread. */
+@keyframes turn {
+  0%, 100% {
+    transform: scaleX(1);
+  }
+  26% {
+    transform: scaleX(-1) skewY(-6deg);
+    opacity: 1;
+  }
+  42%, 47% {
+    transform: scaleX(-2) skewY(18deg);
+    opacity: 0;
+  }
+  48%, 72% {
+    transform: scaleX(2) skewY(18deg);
+    opacity: 0;
+  }
+  90% {
+    transform: scaleX(1.15);
+    opacity: 1;
+  }
+}

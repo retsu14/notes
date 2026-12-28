@@ -1,1 +1,18 @@
-{"0": "Composition Root & Use Cases", "1": "Dev Docker Compose", "2": "Domain Core & Errors", "3": "Auth & Route Handlers", "4": "Agent Setup & Architecture Docs", "5": "In-Memory Repo & Body VO", "6": "Drizzle Persistence", "7": "Client API & Notes Page", "8": "AGENTS.md Operating Guide", "9": "Prod Docker Compose", "10": "Note Aggregate & Events", "11": "Dev Dependencies", "12": "TypeScript Config", "13": "Runtime Dependencies", "14": "React Layout & Providers", "15": "npm Scripts", "16": "ESLint Layer Rules", "17": "Vitest Config", "18": "Next Config", "19": "Boilerplate README", "20": "Integration Test Setup", "21": "Server-Only Stub"}
+{
+  "1": "Dev Docker Compose",
+  "4": "Agent Setup & Architecture Docs",
+  "5": "In-Memory Repo & Body VO",
+  "7": "Client API & Notes Page",
+  "8": "AGENTS.md Operating Guide",
+  "9": "Prod Docker Compose",
+  "11": "Dev Dependencies",
+  "12": "TypeScript Config",
+  "13": "Runtime Dependencies",
+  "14": "React Layout & Providers",
+  "15": "npm Scripts",
+  "16": "ESLint Layer Rules",
+  "17": "Vitest Config",
+  "19": "Boilerplate README",
+  "20": "Integration Test Setup",
+  "21": "Server-Only Stub"
+}

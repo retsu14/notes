@@ -1,0 +1,38 @@
+/* Keep the feet planted on the books. The eyes lead each turn of the head. */
+@media (prefers-reduced-motion: no-preference) {
+  .head {
+    transform-origin: 292px 210px;
+    animation: listen 9s ease-in-out infinite;
+  }
+  [data-solved="false"] .gaze { animation: glance 9s ease-in-out infinite; }
+  .pupils {
+    transform-origin: 292px 168px;
+    animation: blink 9s ease-in-out infinite;
+  }
+  .stars use { animation: glimmer 4.5s ease-in-out infinite; }
+  .stars use:nth-child(2) { animation-delay: -2.2s; }
+  .stars use:nth-child(3) { animation-delay: -1s; }
+  .stars use:nth-child(4) { animation-delay: -3.4s; }
+}
+
+@keyframes glance {
+  0%, 7%, 34%, 65%, 85%, 100% { transform: translate(0, 0); }
+  10%, 31% { transform: translate(13px, -3px); }
+  68%, 82% { transform: translate(-3px, 6px); }
+}
+
+@keyframes listen {
+  0%, 10%, 40%, 68%, 91%, 100% { transform: rotate(0); }
+  17%, 32% { transform: rotate(6deg); }
+  74%, 83% { transform: translateY(3px) rotate(-4deg); }
+}
+
+@keyframes blink {
+  0%, 21%, 23.6%, 25%, 27.6%, 78%, 80.6%, 100% { transform: scaleY(1); }
+  22.2%, 26.2%, 79.2% { transform: scaleY(.09); }
+}
+
+@keyframes glimmer {
+  0%, 50%, 100% { opacity: .55; }
+  19% { opacity: 1; }
+}
