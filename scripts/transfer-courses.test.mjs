@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { connections, describe, plan, roots, pendingMigrations, projectMigrations } from "./transfer-courses.mjs";
+import { PassThrough } from "node:stream";
+import { connections, describe, plan, roots, pendingMigrations, projectMigrations, readProductionUrl } from "./transfer-courses.mjs";
+
+test("a pasted URL and a single Enter complete the hidden prompt", { timeout: 1500 }, async () => {
+  const input = new PassThrough();
+  const output = new PassThrough();
+  const result = readProductionUrl(input, output);
+  const value = "postgresql://fixture:fixture@example.invalid/neondb";
+  input.write(value + "\r\n");
+  assert.equal(await result, value);
+  const prompt = output.read().toString();
+  assert.match(prompt, /Enter starts migrations/);
+  assert.ok(!prompt.includes("fixture"));
+  assert.ok(input.isPaused());
+});
 
 test("plans only missing project migrations for empty, partial and current production", () => {
   const files = projectMigrations();
