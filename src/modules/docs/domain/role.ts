@@ -1,4 +1,4 @@
-/** Account roles. Admin runs the site, teachers write and publish, students read. */
+/** Account roles. Only the owner receives admin privileges. Legacy accounts are readers. */
 export const ROLES = ["admin", "teacher", "student"] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -7,5 +7,4 @@ export function parseRole(raw: string | null | undefined): Role {
   return (ROLES as readonly string[]).includes(raw ?? "") ? (raw as Role) : "student";
 }
 
-export const isStaff = (role: Role): boolean => role === "admin" || role === "teacher";
 export const isAdmin = (role: Role): boolean => role === "admin";

@@ -41,8 +41,8 @@ export class ChangeUserRole implements UseCase<{ userId: string; role: string },
     const role = input.role as Role;
     const user = await this.d.users.find(input.userId);
     if (!user) throw new NotFoundError("User");
-    if (user.role === "admin" && role !== "admin" && (await this.d.users.countAdmins()) <= 1) {
-      throw new ConflictError("This is the last admin. Make someone else an admin first.");
+    if (user.id === actor.userId && role !== "admin") {
+      throw new ConflictError("The site owner must remain an admin.");
     }
     await this.d.users.setRole(user.id, role);
   }

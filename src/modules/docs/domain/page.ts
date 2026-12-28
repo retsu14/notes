@@ -8,7 +8,7 @@ import { Slug } from "./slug";
 export const PAGE_STATUSES = ["draft", "in_review", "published"] as const;
 export type PageStatus = (typeof PAGE_STATUSES)[number];
 
-/** public: anyone. members: signed-in accounts (your students). staff: admins and teachers only. */
+/** public: anyone. members: signed-in accounts (your students). staff: owner only. */
 export const VISIBILITIES = ["public", "members", "staff"] as const;
 export type Visibility = (typeof VISIBILITIES)[number];
 

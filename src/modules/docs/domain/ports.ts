@@ -59,7 +59,7 @@ export interface SearchHit {
 
 export interface PageSearch {
   /** Best matches first. May include pages the viewer cannot see; the use case filters them. */
-  search(query: string, limit: number): Promise<SearchHit[]>;
+  search(query: string, limit: number, pageIds?: string[]): Promise<SearchHit[]>;
 }
 
 export interface DirectoryUser {

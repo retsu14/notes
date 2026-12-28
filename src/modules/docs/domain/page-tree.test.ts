@@ -34,7 +34,8 @@ describe("page tree", () => {
     const ids = (v: Parameters<typeof visibleNodes>[1]) => visibleNodes(mixed, v).map((x) => x.id);
     expect(ids({ role: null })).toEqual(["a"]);
     expect(ids({ role: "student" })).toEqual(["a", "m"]);
-    expect(ids({ role: "teacher" })).toEqual(["a", "a1", "a1x", "m", "s"]);
+    expect(ids({ role: "teacher" })).toEqual(["a", "m"]);
+    expect(ids({ role: "admin" })).toEqual(["a", "a1", "a1x", "m", "s"]);
   });
 
   it("finds previous and next page in reading order", () => {

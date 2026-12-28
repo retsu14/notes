@@ -6,11 +6,16 @@ import { user } from "@/shared/infrastructure/auth/auth.schema";
 import { createDb } from "@/shared/infrastructure/db/create-db";
 import type { DbContext } from "@/shared/infrastructure/db/db-context";
 import { assertLocalDatabase } from "@/shared/infrastructure/db/local-guard";
+import { coursePages } from "../../application/courses/catalog";
+import { im1 } from "../../application/courses/im1";
+import { im2 } from "../../application/courses/im2";
+import { ImportCourse } from "../../application/courses/import-course";
+import { makeDocsDeps } from "../../application/testing/in-memory";
 import { Page } from "../../domain/page";
 import { pageId } from "../../domain/page-id";
 import { parseSettings } from "../../domain/site-settings";
 import {
-  DrizzleFeedbackRepository, DrizzlePageRepository, DrizzlePageSearch, DrizzleRevisionRepository,
+  DrizzleCourseWriter, DrizzleFeedbackRepository, DrizzlePageRepository, DrizzlePageSearch, DrizzleRevisionRepository,
   DrizzleSettingsRepository, DrizzleUserDirectory,
 } from "./drizzle-docs-repositories";
 
@@ -115,6 +120,32 @@ describe("revisions, feedback, settings", () => {
   });
 });
 
+describe("Course import", () => {
+  it("inserts the entire hierarchy with revisions and rejects duplicate imports", async () => {
+    const courses = [im1, im2].map(coursePages);
+    const deps = { ...makeDocsDeps(), pages, courses };
+    const writer = new DrizzleCourseWriter(ctx);
+    const importer = new ImportCourse(deps, writer);
+    const actor = { role: "admin", userId: "test-owner" };
+    await importer.execute({ slug: "im1" }, actor);
+    await importer.execute({ slug: "im2" }, actor);
+    expect(await pages.findAllNodes()).toHaveLength(54);
+    const lessons = courses.flat().filter(p => p.slug.startsWith("week-"));
+    expect(lessons).toHaveLength(36);
+    for (const lesson of lessons) {
+      const stored = await pages.findById(lesson.id);
+      expect(stored?.toSnapshot().content).toEqual(lesson.content);
+      expect(stored?.status).toBe("published");
+    }
+    const last = courses[0][26];
+    const revisions = await new DrizzleRevisionRepository(ctx).listForPage(last.id, 2);
+    expect(revisions).toHaveLength(1);
+    expect(revisions[0].content).toEqual(last.content);
+    await expect(importer.execute({ slug: "im1" }, actor)).rejects.toThrow();
+    expect((await pages.findById(last.id))?.status).toBe("published");
+  });
+});
+
 describe("DrizzlePageSearch", () => {
   it("finds by whole word, by title fragment, and ranks title matches first", async () => {
     await pages.save(make(1, { title: "Photosynthesis", content: text("plants make sugar") }));
@@ -123,6 +154,8 @@ describe("DrizzlePageSearch", () => {
     const search = new DrizzlePageSearch(ctx);
     const hits = await search.search("photosynthesis", 10);
     expect(hits.map((h) => h.id)).toEqual([id(1), id(2)]);
+    expect((await search.search("photosynthesis", 1, [id(2)])).map(h => h.id)).toEqual([id(2)]);
+    expect(await search.search("photosynthesis", 1, [])).toEqual([]);
     expect((await search.search("chem", 10)).map((h) => h.id)).toEqual([id(3)]);
     expect(await search.search("100%_", 10)).toEqual([]);
   });

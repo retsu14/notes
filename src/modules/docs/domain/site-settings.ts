@@ -18,10 +18,10 @@ export interface SiteSettings {
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  title: "Docs",
-  tagline: "Notes for the people who build and learn here.",
+  title: "Notebook",
+  tagline: "Browse by subject or search for a specific lesson.",
   announcement: "",
-  accent: "#ffc21a",
+  accent: "#603090",
   links: [],
   footer: "",
 };
@@ -42,7 +42,7 @@ function text(path: string, raw: unknown, max: number, required = false): string
 /** Validates settings from untrusted input. */
 export function parseSettings(input: Partial<Record<keyof SiteSettings, unknown>>): SiteSettings {
   const accent = text("accent", input.accent ?? DEFAULT_SETTINGS.accent, 7, true);
-  if (!HEX.test(accent)) throw ValidationError.field("accent", "Use a colour like #ffc21a");
+  if (!HEX.test(accent)) throw ValidationError.field("accent", "Use a colour like #603090");
   const rawLinks = input.links ?? [];
   if (!Array.isArray(rawLinks)) throw ValidationError.field("links", "Must be a list");
   if (rawLinks.length > MAX_LINKS) throw ValidationError.field("links", `At most ${MAX_LINKS} links`);

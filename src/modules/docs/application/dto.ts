@@ -82,6 +82,7 @@ export const toRevisionDto = (r: PageRevision): RevisionDto => ({
 });
 
 export interface PageViewDto {
+  bundled?: boolean;
   page: PageDto;
   headings: Heading[];
   breadcrumbs: { title: string; path: string }[];

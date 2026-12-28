@@ -22,88 +22,90 @@ beforeEach(() => {
 });
 
 const publish = async (title: string, over: Record<string, unknown> = {}) => {
-  const p = await create.execute({ title, content: text(`${title} body`), ...over }, teacher);
-  await status.execute({ id: p.id, status: "published" }, teacher);
+  const p = await create.execute({ title, content: text(`${title} body`), ...over }, admin);
+  await status.execute({ id: p.id, status: "published" }, admin);
   return p;
 };
 
 describe("authoring permissions", () => {
-  it("students cannot write; teachers can", async () => {
+  it("only admins can write", async () => {
+    await expect(create.execute({ title: "x" }, teacher)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(new ListAllPages(d).execute(undefined, teacher)).rejects.toBeInstanceOf(ForbiddenError);
     await expect(create.execute({ title: "x" }, student)).rejects.toBeInstanceOf(ForbiddenError);
     await expect(new ListAllPages(d).execute(undefined, student)).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(create.execute({ title: "x" }, teacher)).resolves.toMatchObject({ title: "x", status: "draft" });
+    await expect(create.execute({ title: "x" }, admin)).resolves.toMatchObject({ title: "x", status: "draft" });
   });
 });
 
 describe("CreatePage", () => {
   it("derives a unique slug from the title and numbers siblings", async () => {
-    const a = await create.execute({ title: "Get Started!" }, teacher);
-    const b = await create.execute({ title: "Get Started!" }, teacher);
+    const a = await create.execute({ title: "Get Started!" }, admin);
+    const b = await create.execute({ title: "Get Started!" }, admin);
     expect([a.slug, b.slug]).toEqual(["get-started", "get-started-2"]);
     expect([a.position, b.position]).toEqual([0, 1]);
   });
   it("rejects a taken explicit slug and an unknown parent", async () => {
-    await create.execute({ title: "A", slug: "a" }, teacher);
-    await expect(create.execute({ title: "B", slug: "a" }, teacher)).rejects.toBeInstanceOf(ConflictError);
-    await expect(create.execute({ title: "C", parentId: "00000000-0000-4000-8000-0000000000ff" }, teacher)).rejects.toBeInstanceOf(NotFoundError);
+    await create.execute({ title: "A", slug: "a" }, admin);
+    await expect(create.execute({ title: "B", slug: "a" }, admin)).rejects.toBeInstanceOf(ConflictError);
+    await expect(create.execute({ title: "C", parentId: "00000000-0000-4000-8000-0000000000ff" }, admin)).rejects.toBeInstanceOf(NotFoundError);
   });
   it("records a first version", async () => {
-    const p = await create.execute({ title: "A" }, teacher);
-    expect(await new ListRevisions(d).execute({ id: p.id }, teacher)).toMatchObject({ revisions: [{ note: "Created", version: 1 }] });
+    const p = await create.execute({ title: "A" }, admin);
+    expect(await new ListRevisions(d).execute({ id: p.id }, admin)).toMatchObject({ revisions: [{ note: "Created", version: 1 }] });
   });
 });
 
 describe("UpdatePage and versions", () => {
   it("autosave does not add a version; saveVersion does", async () => {
-    const p = await create.execute({ title: "A" }, teacher);
-    await update.execute({ id: p.id, content: text("draft 1") }, teacher);
-    expect((await new ListRevisions(d).execute({ id: p.id }, teacher)).revisions).toHaveLength(1);
-    await update.execute({ id: p.id, content: text("draft 2"), saveVersion: true, note: "tidy" }, teacher);
-    const { revisions } = await new ListRevisions(d).execute({ id: p.id }, teacher);
+    const p = await create.execute({ title: "A" }, admin);
+    await update.execute({ id: p.id, content: text("draft 1") }, admin);
+    expect((await new ListRevisions(d).execute({ id: p.id }, admin)).revisions).toHaveLength(1);
+    await update.execute({ id: p.id, content: text("draft 2"), saveVersion: true, note: "tidy" }, admin);
+    const { revisions } = await new ListRevisions(d).execute({ id: p.id }, admin);
     expect(revisions.map((r) => r.note)).toEqual(["tidy", "Created"]);
   });
   it("restores an older version as a new one", async () => {
-    const p = await create.execute({ title: "A", content: text("one") }, teacher);
-    await update.execute({ id: p.id, content: text("two"), saveVersion: true }, teacher);
-    const first = (await new ListRevisions(d).execute({ id: p.id }, teacher)).revisions.at(-1)!;
-    const restored = await new RestoreRevision(d).execute({ id: p.id, revisionId: first.id }, teacher);
+    const p = await create.execute({ title: "A", content: text("one") }, admin);
+    await update.execute({ id: p.id, content: text("two"), saveVersion: true }, admin);
+    const first = (await new ListRevisions(d).execute({ id: p.id }, admin)).revisions.at(-1)!;
+    const restored = await new RestoreRevision(d).execute({ id: p.id, revisionId: first.id }, admin);
     expect(JSON.stringify(restored.content)).toContain("one");
-    expect((await new ListRevisions(d).execute({ id: p.id }, teacher)).revisions[0].note).toMatch(/Restored version/);
+    expect((await new ListRevisions(d).execute({ id: p.id }, admin)).revisions[0].note).toMatch(/Restored version/);
   });
   it("blocks a slug change onto a sibling", async () => {
-    await create.execute({ title: "A", slug: "a" }, teacher);
-    const b = await create.execute({ title: "B", slug: "b" }, teacher);
-    await expect(update.execute({ id: b.id, slug: "a" }, teacher)).rejects.toBeInstanceOf(ConflictError);
+    await create.execute({ title: "A", slug: "a" }, admin);
+    const b = await create.execute({ title: "B", slug: "b" }, admin);
+    await expect(update.execute({ id: b.id, slug: "a" }, admin)).rejects.toBeInstanceOf(ConflictError);
   });
 });
 
 describe("MovePage and DeletePage", () => {
   it("reorders siblings and renumbers positions", async () => {
-    const a = await create.execute({ title: "A" }, teacher);
-    const b = await create.execute({ title: "B" }, teacher);
-    const c = await create.execute({ title: "C" }, teacher);
-    await move.execute({ id: c.id, parentId: null, index: 0 }, teacher);
-    const { tree } = await new ListAllPages(d).execute(undefined, teacher);
+    const a = await create.execute({ title: "A" }, admin);
+    const b = await create.execute({ title: "B" }, admin);
+    const c = await create.execute({ title: "C" }, admin);
+    await move.execute({ id: c.id, parentId: null, index: 0 }, admin);
+    const { tree } = await new ListAllPages(d).execute(undefined, admin);
     expect(tree.map((n) => n.id)).toEqual([c.id, a.id, b.id]);
   });
   it("nests under another page, refuses cycles", async () => {
-    const a = await create.execute({ title: "A" }, teacher);
-    const b = await create.execute({ title: "B" }, teacher);
-    await move.execute({ id: b.id, parentId: a.id, index: 0 }, teacher);
-    await expect(move.execute({ id: a.id, parentId: b.id, index: 0 }, teacher)).rejects.toBeInstanceOf(ConflictError);
-    expect((await new ListAllPages(d).execute(undefined, teacher)).tree[0].children[0].path).toBe("a/b");
+    const a = await create.execute({ title: "A" }, admin);
+    const b = await create.execute({ title: "B" }, admin);
+    await move.execute({ id: b.id, parentId: a.id, index: 0 }, admin);
+    await expect(move.execute({ id: a.id, parentId: b.id, index: 0 }, admin)).rejects.toBeInstanceOf(ConflictError);
+    expect((await new ListAllPages(d).execute(undefined, admin)).tree[0].children[0].path).toBe("a/b");
   });
   it("refuses to delete a page that has children", async () => {
-    const a = await create.execute({ title: "A" }, teacher);
-    const b = await create.execute({ title: "B", parentId: a.id }, teacher);
-    await expect(new DeletePage(d).execute({ id: a.id }, teacher)).rejects.toBeInstanceOf(ConflictError);
-    await new DeletePage(d).execute({ id: b.id }, teacher);
-    await new DeletePage(d).execute({ id: a.id }, teacher);
-    expect((await new ListAllPages(d).execute(undefined, teacher)).tree).toEqual([]);
+    const a = await create.execute({ title: "A" }, admin);
+    const b = await create.execute({ title: "B", parentId: a.id }, admin);
+    await expect(new DeletePage(d).execute({ id: a.id }, admin)).rejects.toBeInstanceOf(ConflictError);
+    await new DeletePage(d).execute({ id: b.id }, admin);
+    await new DeletePage(d).execute({ id: a.id }, admin);
+    expect((await new ListAllPages(d).execute(undefined, admin)).tree).toEqual([]);
   });
   it("rejects an unknown status", async () => {
-    const a = await create.execute({ title: "A" }, teacher);
-    await expect(status.execute({ id: a.id, status: "live" }, teacher)).rejects.toBeInstanceOf(ValidationError);
+    const a = await create.execute({ title: "A" }, admin);
+    await expect(status.execute({ id: a.id, status: "live" }, admin)).rejects.toBeInstanceOf(ValidationError);
   });
 });
 
@@ -112,12 +114,12 @@ describe("reading is filtered by who is looking", () => {
     await publish("Open");
     await publish("Course notes", { visibility: "members" });
     await publish("Staff only", { visibility: "staff" });
-    await create.execute({ title: "Draft" }, teacher);
+    await create.execute({ title: "Draft" }, admin);
     const nav = new GetNavigation(d);
     const titles = async (a: Actor | null) => (await nav.execute(undefined, a)).tree.map((n) => n.title);
     expect(await titles(null)).toEqual(["Open"]);
     expect(await titles(student)).toEqual(["Open", "Course notes"]);
-    expect(await titles(teacher)).toEqual(["Open", "Course notes", "Staff only", "Draft"]);
+    expect(await titles(admin)).toEqual(["Open", "Course notes", "Staff only", "Draft"]);
   });
   it("a hidden page is 'not found', not 'forbidden'", async () => {
     await publish("Course notes", { visibility: "members" });
@@ -136,12 +138,25 @@ describe("reading is filtered by who is looking", () => {
     expect(view.prev?.path).toBe("guide");
     expect(view.next?.path).toBe("guide/setup");
   });
+  it("scopes search before ranking limits and includes nested visible lessons", async () => {
+    for (let i = 0; i < 41; i++) await publish("Other example " + i);
+    const math = await publish("Mathematics");
+    const unit = await publish("Geometry", { parentId: math.id });
+    await publish("Angles", { parentId: unit.id, content: text("Worked example") });
+    await publish("Private example", { parentId: math.id, visibility: "staff" });
+    const search = new SearchPages(d);
+    const input = { query: "example", subject: "mathematics" };
+    expect((await search.execute(input, null)).results.map(r => r.path)).toEqual(["mathematics/geometry/angles"]);
+    expect((await search.execute(input, admin)).results).toHaveLength(2);
+    expect((await search.execute({ ...input, subject: "math" }, null)).results).toEqual([]);
+    expect((await search.execute({ query: "example" }, null)).results).toHaveLength(8);
+  });
   it("search never returns pages the reader cannot see", async () => {
     await publish("Public lesson", { content: text("photosynthesis basics") });
     await publish("Exam answers", { visibility: "staff", content: text("photosynthesis answers") });
     const search = new SearchPages(d);
     expect((await search.execute({ query: "photosynthesis" }, null)).results.map((r) => r.title)).toEqual(["Public lesson"]);
-    expect((await search.execute({ query: "photosynthesis" }, teacher)).results).toHaveLength(2);
+    expect((await search.execute({ query: "photosynthesis" }, admin)).results).toHaveLength(2);
     expect((await search.execute({ query: "p" }, null)).results).toEqual([]);
   });
   it("public export lists only public published pages", async () => {
@@ -164,12 +179,12 @@ describe("admin", () => {
     await expect(new UpdateSiteSettings(d).execute({ title: "T" }, teacher)).rejects.toBeInstanceOf(ForbiddenError);
     await expect(new UpdateSiteSettings(d).execute({ title: "T" }, admin)).resolves.toMatchObject({ title: "T" });
   });
-  it("cannot demote the last admin", async () => {
+  it("cannot demote the owner even with another admin", async () => {
     d.users.add("admin1", "admin"); d.users.add("stud1", "student");
     const change = new ChangeUserRole(d);
     await expect(change.execute({ userId: "admin1", role: "student" }, admin)).rejects.toBeInstanceOf(ConflictError);
     await change.execute({ userId: "stud1", role: "admin" }, admin);
-    await change.execute({ userId: "admin1", role: "teacher" }, admin);
+    await expect(change.execute({ userId: "admin1", role: "teacher" }, admin)).rejects.toBeInstanceOf(ConflictError);
     await expect(change.execute({ userId: "stud1", role: "boss" }, admin)).rejects.toBeInstanceOf(ValidationError);
   });
 });

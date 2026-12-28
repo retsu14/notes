@@ -1,3 +1,4 @@
+import { readingSource } from "./courses/reader";
 import type { Actor } from "@/shared/application/ports";
 import { NotFoundError, ValidationError } from "@/shared/domain/errors";
 import { viewerOf } from "../domain/access";
@@ -12,7 +13,8 @@ import { toNavDto, toPageDto, type NavDto, type PageViewDto } from "./dto";
 export class GetNavigation implements PublicUseCase<void, { tree: NavDto[] }> {
   constructor(private readonly d: DocsDeps) {}
   async execute(_input: void, actor: Actor | null) {
-    const nodes = visibleNodes(await this.d.pages.findAllNodes(), viewerOf(actor));
+    const source = await readingSource(this.d);
+    const nodes = visibleNodes(source.nodes, viewerOf(actor));
     return { tree: buildTree(nodes).map(toNavDto) };
   }
 }
@@ -21,10 +23,11 @@ export class GetNavigation implements PublicUseCase<void, { tree: NavDto[] }> {
 export class GetPageByPath implements PublicUseCase<{ segments: string[] }, PageViewDto> {
   constructor(private readonly d: DocsDeps) {}
   async execute(input: { segments: string[] }, actor: Actor | null): Promise<PageViewDto> {
-    const nodes = visibleNodes(await this.d.pages.findAllNodes(), viewerOf(actor));
+    const source = await readingSource(this.d);
+    const nodes = visibleNodes(source.nodes, viewerOf(actor));
     const node = resolvePath(input.segments, nodes);
     if (!node) throw new NotFoundError("Page");
-    const page = await this.d.pages.findById(pageId(node.id));
+    const page = await source.load(node.id);
     if (!page) throw new NotFoundError("Page");
     const tree = buildTree(nodes);
     const segs = pathSegments(node.id, nodes);
@@ -36,6 +39,7 @@ export class GetPageByPath implements PublicUseCase<{ segments: string[] }, Page
     const { prev, next } = neighbours(node.id, tree);
     const snapshot = page.toSnapshot();
     return {
+      bundled: source.isBundled(node.id),
       page: toPageDto(snapshot, segs.join("/")),
       headings: extractHeadings(snapshot.content),
       breadcrumbs: crumbs,
@@ -61,15 +65,38 @@ export interface SearchResultDto {
   snippet: string;
 }
 
-export class SearchPages implements PublicUseCase<{ query: string }, { results: SearchResultDto[] }> {
+export interface SearchInput {
+  query: string;
+  subject?: string;
+}
+
+export class SearchPages implements PublicUseCase<SearchInput, { results: SearchResultDto[] }> {
   constructor(private readonly d: DocsDeps) {}
-  async execute(input: { query: string }, actor: Actor | null) {
+  async execute(input: SearchInput, actor: Actor | null) {
     const query = input.query.trim();
     if (query.length < 2) return { results: [] };
     if (query.length > 100) throw ValidationError.field("q", "Search text is too long");
-    const nodes = visibleNodes(await this.d.pages.findAllNodes(), viewerOf(actor));
+    const source = await readingSource(this.d);
+    const nodes = visibleNodes(source.nodes, viewerOf(actor));
     const byId = new Map(nodes.map((n) => [n.id, n]));
-    const hits = await this.d.search.search(query, 40);
+    // Restrict candidates before ranking so unrelated matches cannot fill the limit.
+    if (input.subject !== undefined) {
+      const root = resolvePath([input.subject], nodes);
+      if (!root) return { results: [] };
+      const children = new Map<string, string[]>();
+      for (const node of nodes) {
+        if (!node.parentId) continue;
+        const ids = children.get(node.parentId) ?? [];
+        ids.push(node.id);
+        children.set(node.parentId, ids);
+      }
+      const allowed = new Set([root.id]);
+      for (const id of allowed) {
+        for (const child of children.get(id) ?? []) allowed.add(child);
+      }
+      for (const id of byId.keys()) if (!allowed.has(id)) byId.delete(id);
+    }
+    const hits = await source.search(query, input.subject === undefined ? undefined : [...byId.keys()]);
     const results: SearchResultDto[] = [];
     for (const h of hits) {
       const n = byId.get(h.id);
@@ -92,14 +119,15 @@ export interface PublicDocEntry {
 export class ExportPublicDocs implements PublicUseCase<{ withMarkdown: boolean }, PublicDocEntry[]> {
   constructor(private readonly d: DocsDeps) {}
   async execute(input: { withMarkdown: boolean }): Promise<PublicDocEntry[]> {
-    const nodes = visibleNodes(await this.d.pages.findAllNodes(), { role: null });
+    const source = await readingSource(this.d);
+    const nodes = visibleNodes(source.nodes, { role: null });
     const tree = buildTree(nodes);
     const out: PublicDocEntry[] = [];
     const walk = async (list: typeof tree) => {
       for (const n of list) {
         let markdown = "";
         if (input.withMarkdown) {
-          const p = await this.d.pages.findById(pageId(n.id));
+          const p = await source.load(n.id);
           markdown = p ? blocksToMarkdown(p.toSnapshot().content) : "";
         }
         out.push({ title: n.title, path: n.path, summary: n.summary, markdown });
@@ -115,10 +143,11 @@ export class ExportPublicDocs implements PublicUseCase<{ withMarkdown: boolean }
 export class GetPageMarkdown implements PublicUseCase<{ segments: string[] }, { markdown: string }> {
   constructor(private readonly d: DocsDeps) {}
   async execute(input: { segments: string[] }, actor: Actor | null) {
-    const nodes = visibleNodes(await this.d.pages.findAllNodes(), viewerOf(actor));
+    const source = await readingSource(this.d);
+    const nodes = visibleNodes(source.nodes, viewerOf(actor));
     const node = resolvePath(input.segments, nodes);
     if (!node) throw new NotFoundError("Page");
-    const page = await this.d.pages.findById(pageId(node.id));
+    const page = await source.load(node.id);
     if (!page) throw new NotFoundError("Page");
     const s = page.toSnapshot();
     return { markdown: `# ${s.title}\n\n${s.summary ? `${s.summary}\n\n` : ""}${blocksToMarkdown(s.content)}\n` };

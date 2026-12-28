@@ -7,10 +7,10 @@ import { parseRole } from "../../domain/role";
 import type { UserDto } from "../../application/admin";
 import type { CreatePageInput, UpdatePageInput } from "../../application/authoring";
 import type { NavDto, PageDto, PageViewDto, RevisionDto } from "../../application/dto";
-import type { SearchResultDto } from "../../application/reading";
+import type { SearchInput, SearchResultDto } from "../../application/reading";
 import type { SiteSettings } from "../../domain/site-settings";
 import {
-  createPageBody, feedbackBody, moveBody, roleBody, settingsBody, statusBody, updatePageBody,
+  createPageBody, feedbackBody, moveBody, roleBody, searchParams, settingsBody, statusBody, updatePageBody,
 } from "./docs.schemas";
 
 export interface DocsUseCases {
@@ -18,7 +18,7 @@ export interface DocsUseCases {
   pageByPath: PublicUseCase<{ segments: string[] }, PageViewDto>;
   markdown: PublicUseCase<{ segments: string[] }, { markdown: string }>;
   settings: PublicUseCase<void, SiteSettings>;
-  search: PublicUseCase<{ query: string }, { results: SearchResultDto[] }>;
+  search: PublicUseCase<SearchInput, { results: SearchResultDto[] }>;
   feedback: PublicUseCase<{ pageId: string; helpful: boolean; comment?: string }, void>;
   allPages: UseCase<void, { tree: NavDto[] }>;
   getPage: UseCase<{ id: string }, { page: PageDto; feedback: { helpful: number; notHelpful: number } }>;
@@ -49,10 +49,14 @@ export function createDocsController(uc: DocsUseCases) {
     view: (async ({ request, actor }) => ({ status: 200, body: await uc.pageByPath.execute({ segments: segmentsOf(request) }, actor) })) satisfies PublicController,
     markdown: (async ({ request, actor }) => ({ status: 200, body: await uc.markdown.execute({ segments: segmentsOf(request) }, actor) })) satisfies PublicController,
     settings: (async ({ actor }) => ({ status: 200, body: await uc.settings.execute(undefined, actor) })) satisfies PublicController,
-    search: (async ({ request, actor }) => ({
-      status: 200,
-      body: await uc.search.execute({ query: new URL(request.url).searchParams.get("q") ?? "" }, actor),
-    })) satisfies PublicController,
+    search: (async ({ request, actor }) => {
+      const params = new URL(request.url).searchParams;
+      const input = parseWith(searchParams, {
+        query: params.get("q") ?? "",
+        subject: params.get("subject") ?? undefined,
+      });
+      return { status: 200, body: await uc.search.execute(input, actor) };
+    }) satisfies PublicController,
     feedback: (async ({ request, actor }) => {
       await uc.feedback.execute(parseWith(feedbackBody, await readJson(request)), actor);
       return { status: 204 };

@@ -1,8 +1,8 @@
-import { asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, inArray, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { user } from "@/shared/infrastructure/auth/auth.schema";
 import type { DbContext } from "@/shared/infrastructure/db/db-context";
 import type { Block } from "../../domain/blocks";
-import { Page, type PageStatus, type Visibility } from "../../domain/page";
+import { Page, type PageSnapshot, type PageStatus, type Visibility } from "../../domain/page";
 import type { PageId } from "../../domain/page-id";
 import type { PageNode } from "../../domain/page-tree";
 import type {
@@ -83,6 +83,18 @@ export class DrizzlePageRepository implements PageRepository {
   }
 }
 
+/** A course and its initial history must appear together. Never upsert on a collision. */
+export class DrizzleCourseWriter {
+  constructor(private readonly ctx: DbContext) {}
+
+  async insert(pages: PageSnapshot[], revisions: PageRevision[]) {
+    await this.ctx.run(async () => {
+      await this.ctx.db.insert(docsPages).values(pages);
+      await this.ctx.db.insert(docsPageRevisions).values(revisions);
+    });
+  }
+}
+
 export class DrizzleRevisionRepository implements RevisionRepository {
   constructor(private readonly ctx: DbContext) {}
 
@@ -148,7 +160,7 @@ const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 export class DrizzlePageSearch implements PageSearch {
   constructor(private readonly ctx: DbContext) {}
 
-  async search(query: string, limit: number): Promise<SearchHit[]> {
+  async search(query: string, limit: number, pageIds?: string[]): Promise<SearchHit[]> {
     const tsq = sql`websearch_to_tsquery('simple', ${query})`;
     const doc = sql`to_tsvector('simple', ${docsPages.title} || ' ' || ${docsPages.contentText})`;
     const like = `%${escapeLike(query)}%`;
@@ -158,7 +170,10 @@ export class DrizzlePageSearch implements PageSearch {
         snippet: sql<string>`ts_headline('simple', ${docsPages.contentText}, ${tsq}, 'MaxWords=26, MinWords=10, ShortWord=2, StartSel=<<, StopSel=>>')`,
       })
       .from(docsPages)
-      .where(or(sql`${doc} @@ ${tsq}`, ilike(docsPages.title, like), ilike(docsPages.contentText, like)))
+      .where(and(
+        pageIds ? inArray(docsPages.id, pageIds) : undefined,
+        or(sql`${doc} @@ ${tsq}`, ilike(docsPages.title, like), ilike(docsPages.contentText, like)),
+      ))
       .orderBy(desc(sql`ts_rank(${doc}, ${tsq})`), desc(ilike(docsPages.title, like)))
       .limit(limit);
     return rows.map((r) => ({ id: r.id, snippet: r.snippet.replace(/<<|>>/g, "") }));

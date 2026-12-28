@@ -1,3 +1,7 @@
+import { ImportCourse } from "@/modules/docs/application/courses/import-course";
+import { coursePages } from "@/modules/docs/application/courses/catalog";
+import { im1 } from "@/modules/docs/application/courses/im1";
+import { im2 } from "@/modules/docs/application/courses/im2";
 import "server-only";
 import { CreateNote, DeleteNote, GetNote, ListMyNotes, UpdateNote, type NoteDeps } from "@/modules/notes/application/use-cases";
 import { DrizzleNoteRepository } from "@/modules/notes/infrastructure/db/drizzle-note-repository";
@@ -12,7 +16,7 @@ import {
   ExportPublicDocs, GetNavigation, GetPageByPath, GetPageMarkdown, GetSiteSettings, SearchPages, SubmitFeedback,
 } from "@/modules/docs/application/reading";
 import {
-  DrizzleFeedbackRepository, DrizzlePageRepository, DrizzlePageSearch, DrizzleRevisionRepository,
+  DrizzleCourseWriter, DrizzleFeedbackRepository, DrizzlePageRepository, DrizzlePageSearch, DrizzleRevisionRepository,
   DrizzleSettingsRepository, DrizzleUserDirectory,
 } from "@/modules/docs/infrastructure/db/drizzle-docs-repositories";
 import { createDocsController } from "@/modules/docs/presentation/http/docs.controller";
@@ -35,6 +39,7 @@ function build() {
     events,
   };
   const docsDeps: DocsDeps = {
+    courses: [im1, im2].map(coursePages),
     pages: new DrizzlePageRepository(ctx),
     revisions: new DrizzleRevisionRepository(ctx),
     settings: new DrizzleSettingsRepository(ctx),
@@ -72,6 +77,7 @@ function build() {
     ctx,
     /** Use cases for server-rendered pages (they call these directly, not over HTTP). */
     docs: docsUseCases,
+    importCourse: new ImportCourse(docsDeps, new DrizzleCourseWriter(ctx)),
     docsHttp: createDocsController(docsUseCases),
     notes: createNotesController({
       create: new CreateNote(deps),

@@ -24,7 +24,8 @@ Run commands from the repo root `C:\Users\Glophics\Desktop\projects\past time\no
 
 ## Environments and Docker
 - Env files: `.env.development` (local Docker DB; git-ignored; template `.env.development.example`), `.env.local` (personal overrides, wins in dev), `.env.production` (owner only; template `.env.production.example`; agents never create, read or use it). `.env.example` explains precedence.
-- Dev in a container: `docker compose --profile app up -d` (app on `APP_PORT`, default 3000, DB over the compose network). Plain `npm run db:up` starts only the database.
+- Dev in Docker uses `docker compose up -d --build app` on `APP_PORT` (default 3000). The app requires the ignored `.env.local` and uses its DATABASE_URL. After changing the file, recreate the app with `docker compose up -d --force-recreate app`. A restart alone keeps the old environment.
+- The default Compose service is the app. The [course transfer tool](../2026-12-28/course-transfer/README.md) runs only on request. A previous local Postgres container and volume may still exist. Do not remove them as orphans. The local database commands above require a separate local test stack. Never target Neon for integration tests.
 - Production image: `docker build --target production -t notes-app .`; run via `docker compose -f docker-compose.prod.yml up -d --build`, which needs the owner's `.env.production`. Health: `GET /api/health`.
 - Verified 2026-12-21: the production image builds, runs as non-root and answers `/api/health` against the local DB. Not verified: running against Neon.
 - Anything you start (`docker run`, dev server) is stopped by its name or PID and checked afterwards.

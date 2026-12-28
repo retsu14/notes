@@ -3,6 +3,11 @@ import { z } from "zod";
 // Strict: unknown keys are a 422. Business rules (lengths, slug format) live in the domain.
 const content = z.array(z.looseObject({ id: z.string(), type: z.string() }));
 
+export const searchParams = z.object({
+  query: z.string(),
+  subject: z.string().min(1).max(80).optional(),
+});
+
 export const createPageBody = z.strictObject({
   parentId: z.uuid().nullable().optional(),
   title: z.string(),

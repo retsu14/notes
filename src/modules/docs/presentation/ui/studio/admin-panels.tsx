@@ -1,13 +1,17 @@
 "use client";
 
+import { NightOwl } from "../reader/night-owl";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { SiteSettings } from "../../../domain/site-settings";
+import { StudioSkeleton } from "./studio-ui";
 import { studioApi } from "./api";
 
 export function SettingsForm() {
   const q = useQuery({ queryKey: ["docs", "settings"], queryFn: studioApi.settings, staleTime: 0 });
-  if (!q.data) return <p className="muted">Loading…</p>;
+  if (q.isError) return <p role="alert">Could not load settings.</p>;
+  if (!q.data) return <StudioSkeleton kind="settings" />;
   return <SettingsEditor initial={q.data} />;
 }
 
@@ -22,13 +26,18 @@ function SettingsEditor({ initial }: { initial: SiteSettings }) {
   });
   const set = <K extends keyof SiteSettings>(k: K, v: SiteSettings[K]) => setS({ ...s, [k]: v });
   return (
-    <form style={{ maxWidth: 640 }} onSubmit={(e) => { e.preventDefault(); setMsg(null); save.mutate(s); }}>
-      <h1>Site settings</h1>
-      <p className="lead">What every reader sees around the pages.</p>
-      <label className="field"><span>Site name</span><input value={s.title} maxLength={80} required onChange={(e) => set("title", e.target.value)} /></label>
-      <label className="field"><span>Tagline</span><input value={s.tagline} maxLength={200} onChange={(e) => set("tagline", e.target.value)} /><small>Shown under the name on the home page.</small></label>
+    <form className="studio-settings" onSubmit={(e) => { e.preventDefault(); setMsg(null); save.mutate(s); }}>
+      <header className="studio-heading desk-heading"><NightOwl className="desk-owl" /><h1>Site settings</h1><button className="btn primary" disabled={save.isPending}>{save.isPending ? "Saving…" : "Save settings"}</button></header>
+      {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "muted" : "alert"}>{msg.text}</p>}
+      <section><div><h2>Library identity</h2><p>Choose the title and introduction readers see.</p></div><div>
+      <label className="field"><span>Site name</span><input value={s.title} maxLength={60} required onChange={(e) => set("title", e.target.value)} /></label>
+      <label className="field"><span>Tagline</span><input value={s.tagline} maxLength={160} onChange={(e) => set("tagline", e.target.value)} /><small>Shown under the name on the home page.</small></label>
+      </div></section>
+      <section><div><h2>Appearance</h2><p>Customise the highlight colour and site banner.</p></div><div>
       <label className="field"><span>Announcement</span><input value={s.announcement} maxLength={200} onChange={(e) => set("announcement", e.target.value)} /><small>A one-line banner above the header. Leave empty for none.</small></label>
-      <label className="field"><span>Highlight colour</span><input type="color" value={s.accent} onChange={(e) => set("accent", e.target.value)} /><small>The highlighter: marks the current page, link underlines and notes. Text on it is always dark, so pick a bright colour.</small></label>
+      <label className="field"><span>Highlight colour</span><input type="color" value={s.accent} onChange={(e) => set("accent", e.target.value)} /><small>Marks the current page, links and notes.</small></label>
+      </div></section>
+      <section><div><h2>Navigation</h2><p>Share useful links and a footer across the library.</p></div><div>
       <fieldset style={{ border: 0, padding: 0, margin: "0 0 14px" }}>
         <legend style={{ fontWeight: 500, fontSize: 14, marginBottom: 6 }}>Header links (up to 8)</legend>
         {s.links.map((l, i) => (
@@ -40,14 +49,13 @@ function SettingsEditor({ initial }: { initial: SiteSettings }) {
         ))}
         {s.links.length < 8 ? <button type="button" className="btn" onClick={() => set("links", [...s.links, { label: "", href: "" }])}>Add link</button> : null}
       </fieldset>
-      <label className="field"><span>Footer text</span><input value={s.footer} maxLength={300} onChange={(e) => set("footer", e.target.value)} /></label>
-      {msg ? <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "muted" : "alert"}>{msg.text}</p> : null}
-      <button className="btn primary" disabled={save.isPending}>Save settings</button>
+      <label className="field"><span>Footer text</span><input value={s.footer} maxLength={200} onChange={(e) => set("footer", e.target.value)} /></label>
+      </div></section>
     </form>
   );
 }
 
-const ROLE_HELP = { admin: "Everything, including settings and people", teacher: "Write and publish pages", student: "Read; sees signed-in pages" } as const;
+const ROLE_HELP = { admin: "Editing requires the configured owner ID", teacher: "Read member pages", student: "Read; sees signed-in pages" } as const;
 
 export function UsersTable() {
   const q = useQuery({ queryKey: ["docs", "users"], queryFn: studioApi.users });
@@ -61,9 +69,9 @@ export function UsersTable() {
   return (
     <>
       <h1>People</h1>
-      <p className="lead">Everyone who created an account. New accounts start as students.</p>
+      <p className="lead">Only the configured owner can edit. Changing a role cannot transfer ownership.</p>
       {error ? <p role="alert" className="alert">{error}</p> : null}
-      {q.isPending ? <p className="muted">Loading…</p> : null}
+      {q.isPending ? <StudioSkeleton /> : null}
       {q.data ? (
         <div className="panel" style={{ overflowX: "auto" }}>
           <table className="plain">

@@ -5,7 +5,7 @@ import { pageId, type PageId } from "../domain/page-id";
 import { buildTree, childrenOf, pathSegments, wouldCreateCycle, type PageNode } from "../domain/page-tree";
 import type { PageRevision } from "../domain/ports";
 import { Slug } from "../domain/slug";
-import { requireStaff, type DocsDeps } from "./deps";
+import { requireAdmin, type DocsDeps } from "./deps";
 import { toNavDto, toPageDto, toRevisionDto, type NavDto, type PageDto, type RevisionDto } from "./dto";
 
 function slugTaken(nodes: readonly PageNode[], parentId: string | null, slug: string, exceptId?: string): boolean {
@@ -43,7 +43,7 @@ function revisionOf(d: DocsDeps, page: Page, actor: Actor, note: string): PageRe
 export class ListAllPages implements UseCase<void, { tree: NavDto[] }> {
   constructor(private readonly d: DocsDeps) {}
   async execute(_input: void, actor: Actor) {
-    requireStaff(actor);
+    requireAdmin(actor);
     return { tree: buildTree(await this.d.pages.findAllNodes()).map(toNavDto) };
   }
 }
@@ -53,7 +53,7 @@ export class GetPageForEditing
 {
   constructor(private readonly d: DocsDeps) {}
   async execute(input: { id: string }, actor: Actor) {
-    requireStaff(actor);
+    requireAdmin(actor);
     const page = await loadPage(this.d, input.id);
     const nodes = await this.d.pages.findAllNodes();
     return {
@@ -75,7 +75,7 @@ export interface CreatePageInput {
 export class CreatePage implements UseCase<CreatePageInput, PageDto> {
   constructor(private readonly d: DocsDeps) {}
   async execute(input: CreatePageInput, actor: Actor): Promise<PageDto> {
-    requireStaff(actor);
+    requireAdmin(actor);
     const parentId = input.parentId ? pageId(input.parentId) : null;
     const nodes = await this.d.pages.findAllNodes();
     if (parentId && !nodes.some((n) => n.id === parentId)) throw new NotFoundError("Parent page");
@@ -123,7 +123,7 @@ export interface UpdatePageInput {
 export class UpdatePage implements UseCase<UpdatePageInput, PageDto> {
   constructor(private readonly d: DocsDeps) {}
   async execute(input: UpdatePageInput, actor: Actor): Promise<PageDto> {
-    requireStaff(actor);
+    requireAdmin(actor);
     const page = await loadPage(this.d, input.id);
     const nodes = await this.d.pages.findAllNodes();
     const now = this.d.clock.now();
@@ -151,7 +151,7 @@ export class UpdatePage implements UseCase<UpdatePageInput, PageDto> {
 export class ChangePageStatus implements UseCase<{ id: string; status: string }, PageDto> {
   constructor(private readonly d: DocsDeps) {}
   async execute(input: { id: string; status: string }, actor: Actor): Promise<PageDto> {
-    requireStaff(actor);
+    requireAdmin(actor);
     if (!(PAGE_STATUSES as readonly string[]).includes(input.status)) {
       throw ValidationError.field("status", "Status must be draft, in_review or published");
     }
@@ -175,7 +175,7 @@ export class ChangePageStatus implements UseCase<{ id: string; status: string },
 export class MovePage implements UseCase<{ id: string; parentId: string | null; index: number }, void> {
   constructor(private readonly d: DocsDeps) {}
   async execute(input: { id: string; parentId: string | null; index: number }, actor: Actor): Promise<void> {
-    requireStaff(actor);
+    requireAdmin(actor);
     const id = pageId(input.id);
     const parentId: PageId | null = input.parentId ? pageId(input.parentId) : null;
     const nodes = await this.d.pages.findAllNodes();
@@ -198,7 +198,7 @@ export class MovePage implements UseCase<{ id: string; parentId: string | null; 
 export class DeletePage implements UseCase<{ id: string }, void> {
   constructor(private readonly d: DocsDeps) {}
   async execute(input: { id: string }, actor: Actor): Promise<void> {
-    requireStaff(actor);
+    requireAdmin(actor);
     const page = await loadPage(this.d, input.id);
     const nodes = await this.d.pages.findAllNodes();
     if (nodes.some((n) => n.parentId === page.id)) {
@@ -213,7 +213,7 @@ export class DeletePage implements UseCase<{ id: string }, void> {
 export class ListRevisions implements UseCase<{ id: string }, { revisions: RevisionDto[] }> {
   constructor(private readonly d: DocsDeps) {}
   async execute(input: { id: string }, actor: Actor) {
-    requireStaff(actor);
+    requireAdmin(actor);
     const page = await loadPage(this.d, input.id);
     return { revisions: (await this.d.revisions.listForPage(page.id, 50)).map(toRevisionDto) };
   }
@@ -222,7 +222,7 @@ export class ListRevisions implements UseCase<{ id: string }, { revisions: Revis
 export class GetRevision implements UseCase<{ id: string; revisionId: string }, { title: string; summary: string; content: unknown }> {
   constructor(private readonly d: DocsDeps) {}
   async execute(input: { id: string; revisionId: string }, actor: Actor) {
-    requireStaff(actor);
+    requireAdmin(actor);
     const rev = await this.d.revisions.findById(input.revisionId);
     if (!rev || rev.pageId !== input.id) throw new NotFoundError("Version");
     return { title: rev.title, summary: rev.summary, content: rev.content };
@@ -232,7 +232,7 @@ export class GetRevision implements UseCase<{ id: string; revisionId: string }, 
 export class RestoreRevision implements UseCase<{ id: string; revisionId: string }, PageDto> {
   constructor(private readonly d: DocsDeps) {}
   async execute(input: { id: string; revisionId: string }, actor: Actor): Promise<PageDto> {
-    requireStaff(actor);
+    requireAdmin(actor);
     const page = await loadPage(this.d, input.id);
     const rev = await this.d.revisions.findById(input.revisionId);
     if (!rev || rev.pageId !== page.id) throw new NotFoundError("Version");

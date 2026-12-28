@@ -1,4 +1,4 @@
-import { isStaff, parseRole, type Role } from "./role";
+import { isAdmin, parseRole, type Role } from "./role";
 import type { PageStatus, Visibility } from "./page";
 
 /** Who is looking. `role` is null when signed out. */
@@ -11,11 +11,11 @@ export function viewerOf(actor: { role?: string } | null | undefined): Viewer {
   return { role: actor ? parseRole(actor.role) : null };
 }
 
-export const isStaffViewer = (v: Viewer): boolean => v.role !== null && isStaff(v.role);
+export const isAdminViewer = (v: Viewer): boolean => v.role !== null && isAdmin(v.role);
 
-/** Staff see everything. Everyone else sees published pages their visibility allows. */
+/** Admins see everything. Everyone else sees published pages their visibility allows. */
 export function canSee(page: { status: PageStatus; visibility: Visibility }, viewer: Viewer): boolean {
-  if (isStaffViewer(viewer)) return true;
+  if (isAdminViewer(viewer)) return true;
   if (page.status !== "published") return false;
   if (page.visibility === "public") return true;
   if (page.visibility === "members") return viewer.role !== null;

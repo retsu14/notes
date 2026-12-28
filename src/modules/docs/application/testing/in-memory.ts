@@ -82,10 +82,12 @@ export class InMemoryFeedback implements FeedbackRepository {
 /** Substring match over title and text; enough to test visibility filtering. */
 export class InMemorySearch implements PageSearch {
   constructor(private readonly pages: InMemoryPages) {}
-  async search(query: string): Promise<SearchHit[]> {
+  async search(query: string, limit: number, pageIds?: string[]): Promise<SearchHit[]> {
     const q = query.toLowerCase();
     return [...this.pages.rows.values()]
+      .filter(s => !pageIds || pageIds.includes(s.id))
       .filter((s) => `${s.title} ${s.contentText}`.toLowerCase().includes(q))
+      .slice(0, limit)
       .map((s) => ({ id: s.id, snippet: s.contentText.slice(0, 80) }));
   }
 }
