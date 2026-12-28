@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getArticle } from "@/composition/docs-reader";
+import { getArticle, getPublicArticle } from "@/composition/docs-reader";
+import { JsonLd, lesson, metadataFor } from "@/app/_seo";
+import type { Metadata } from "next";
 import { BlockRenderer } from "@/modules/docs/presentation/ui/reader/block-renderer";
 import { CopyMarkdown } from "@/modules/docs/presentation/ui/reader/copy-buttons";
 import { Feedback } from "@/modules/docs/presentation/ui/reader/feedback";
@@ -11,19 +13,24 @@ import { LessonContents } from "@/modules/docs/presentation/ui/reader/lesson-ind
 import { NightOwl } from "@/modules/docs/presentation/ui/reader/night-owl";
 import { LessonSkeleton } from "@/modules/docs/presentation/ui/reader/skeletons";
 
+export async function generateMetadata({ params }: PageProps<"/docs/[...slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const article = await getPublicArticle(slug.join("/"));
+  return article ? metadataFor(lesson(article.view, article.settings.title))
+    : { title: "Notebook", robots: { index: false, follow: false } };
+}
+
 async function Article({ params }: { params: PageProps<"/docs/[...slug]">["params"] }) {
   const { slug } = await params;
-  const segments = slug.map((s) => decodeURIComponent(s));
-  const article = await getArticle(segments);
+  const [article, published] = await Promise.all([getArticle(slug), getPublicArticle(slug.join("/"))]);
   if (!article) notFound();
-  const { view, settings } = article;
+  const { view } = article;
   const { page, headings, breadcrumbs } = view;
   const prev = view.prev && sameSubject(page.path, view.prev.path) ? view.prev : null;
   const next = view.next && sameSubject(page.path, view.next.path) ? view.next : null;
   return (
     <div className="article-grid">
-      <title>{`${page.title} - ${settings.title}`}</title>
-      {page.summary ? <meta name="description" content={page.summary} /> : null}
+      {published && <JsonLd item={lesson(published.view, published.settings.title)} />}
       <article className="article">
         <header className="lesson-banner">
           <NightOwl className="lesson-sky" />

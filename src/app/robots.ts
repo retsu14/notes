@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
+import { origin } from "./_seo";
 
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", allow: "/docs", disallow: ["/studio", "/api/"] } };
+  return { rules: { userAgent: "*", allow: "/", disallow: "/api/" }, sitemap: origin + "/sitemap.xml" };
 }

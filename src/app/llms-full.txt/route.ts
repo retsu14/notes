@@ -1,8 +1,10 @@
 import { getContainer } from "@/composition/container";
+import { origin } from "../_seo";
+import { connection } from "next/server";
 
 /** Every public page as one Markdown document. */
-export async function GET(request: Request) {
-  const origin = new URL(request.url).origin;
+export async function GET() {
+  await connection();
   const { docs } = getContainer();
   const [settings, pages] = await Promise.all([docs.settings.execute(undefined, null), docs.exportPublic.execute({ withMarkdown: true })]);
   const body = pages.map((p) => `# ${p.title}\n\nSource: ${origin}/docs/${p.path}\n\n${p.summary ? `${p.summary}\n\n` : ""}${p.markdown}`);

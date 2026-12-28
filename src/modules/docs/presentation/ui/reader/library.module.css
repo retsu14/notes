@@ -160,7 +160,8 @@
 .foot { padding-top: 22px; }
 .library .card:has(:global(.reader-lines)) { padding: 36px; min-height: 220px; }
 .paging { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; }
-.paging button, .empty a { color: var(--violet); font-weight: 700; min-height: 44px; }
+.paging button, .paging a, .empty a { color: var(--violet); font-weight: 700; min-height: 44px; }
+.paging a { display: inline-flex; align-items: center; }
 .paging button:disabled { opacity: .5; cursor: default; }
 @media (prefers-reduced-motion:no-preference) {
   .choices button, .subjects button, .card, .art svg { transition: transform .22s,background-color .18s,color .18s,box-shadow .22s; }

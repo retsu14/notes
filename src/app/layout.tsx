@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
+import { origin } from "./_seo";
 
 // Set the notebook theme before first paint and keep it across client navigation.
 const THEME_SCRIPT = `try{var t=localStorage.getItem("docs-theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.docsTheme=t}catch(e){}`;
@@ -16,7 +17,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#603090" },
+    { media: "(prefers-color-scheme: dark)", color: "#241348" }],
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(origin),
+  applicationName: "Notebook",
   title: "Lessons and notes",
   description: "Explore published lessons and notes by subject.",
 };
