@@ -91,7 +91,26 @@ kbd { font: 12px var(--font-code), monospace; border: 1px solid currentColor; bo
 .docs-main { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; outline: none; }
 .announce { background: var(--accent); color: var(--on-accent); padding: 7px 24px; font-size: 14px; font-weight: 600; }
 .scrim { display: none; }
-.docs-footer { margin-top: auto; padding: 20px 40px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; }
+.docs-footer {
+  margin-top: auto;
+  padding: 16px 40px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  overflow-wrap: anywhere;
+}
+.docs-footer nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.docs-footer :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-weight: 600; cursor: pointer; }
+.docs-footer :is(a, button):hover, .feedback a { color: var(--violet); text-decoration: underline; text-underline-offset: 3px; }
+.docs-footer button { color: var(--violet); }
+.reader[data-library=true] .docs-footer { padding-inline: var(--edge); }
+.reader .docs-footer { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+.feedback p { flex-basis: 100%; font-size: 14px; }
 
 /* ---------- article ---------- */
 .article-grid { width: 100%; margin-inline: auto; max-width: 1140px; display: grid; grid-template-columns: minmax(0, 1fr) var(--toc-w); gap: 48px; padding: 44px 40px 64px 56px; flex: 1; }

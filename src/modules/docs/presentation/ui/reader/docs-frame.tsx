@@ -3,6 +3,7 @@
 import { semesters } from "../../../application/courses/types";
 import { sameSubject } from "./notebook-index";
 import { NotebookMark } from "../notebook-mark";
+import { SiteFooter } from "./site-footer";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -269,7 +270,7 @@ export function DocsFrame({ title, links, announcement, footer, tree, role, chil
       <main id="main" className="docs-main" tabIndex={-1} inert={menu}>
         {announcement ? <div className="announce" role="note">{announcement}</div> : null}
         <NotebookTree value={tree}><SearchContext value={openSearch}>{children}</SearchContext></NotebookTree>
-        {footer ? <footer className="docs-footer">{footer}</footer> : null}
+        <SiteFooter message={footer} />
         {!menu && !search && <BackToTop />}
       </main>
       {search ? <SearchPalette key={pathname} tree={chapters} subject={library ? undefined : currentPath.split("/", 1)[0]} onClose={closeSearch} /> : null}
