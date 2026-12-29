@@ -365,10 +365,12 @@ table.plain th { font-weight: 700; border-bottom: 2px solid var(--text); }
     :is(.docs-frame, .studio-frame) select:not([multiple]):not([size]) {
       align-items: center;
       gap: 12px;
-      padding-inline: 14px;
+      min-height: 44px;
+      height: auto;
+      padding: 8px 14px;
       background-image: none;
-      white-space: nowrap;
-      overflow: hidden;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
     :is(.docs-frame, .studio-frame) select::picker-icon {
       content: "";
