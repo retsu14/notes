@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "src/modules/docs/presentation/ui/docs.css": {
-    "mtime": 1798473838.0588307,
-    "seen": 1798473970.1525784,
-    "ast_hash": "23a8bb94db1b7d65669a09c9d5cdeddc",
+    "mtime": 1798515196.1643896,
+    "seen": 1798515289.7851725,
+    "ast_hash": "3e2f8a9eaecf1afb0d9c06901792deaa",
     "semantic_hash": ""
   },
   "src/modules/docs/presentation/ui/fonts.ts": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": ""
   },
   "src/modules/docs/presentation/ui/reader/library.module.css": {
-    "mtime": 1798457505.2478404,
-    "seen": 1798457808.0903492,
-    "ast_hash": "203ec83adf16cc6c533fe84b68e8c175",
+    "mtime": 1798476926.3147986,
+    "seen": 1798515289.7871726,
+    "ast_hash": "fa78d8a82130253178060127dfe72924",
     "semantic_hash": ""
   },
   "src/modules/docs/presentation/ui/reader/reader.css": {
@@ -1599,6 +1599,12 @@
     "mtime": 1798476720.7131739,
     "seen": 1798476743.8809435,
     "ast_hash": "866cd7263adfa19e724ef8bab3ad5987",
+    "semantic_hash": ""
+  },
+  "docs/2026-12-29/dropdowns/README.md": {
+    "mtime": 1798515280.1158593,
+    "seen": 1798515289.817998,
+    "ast_hash": "a64eeb36ab6a996f70c69d515e592018",
     "semantic_hash": ""
   },
   "package-lock.json": {
