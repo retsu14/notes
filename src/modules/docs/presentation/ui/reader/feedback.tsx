@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 export function Feedback({ pageId }: { pageId: string }) {
   const [state, setState] = useState<"ask" | "comment" | "sent" | "error">("ask");
@@ -30,7 +31,8 @@ export function Feedback({ pageId }: { pageId: string }) {
         }}
       >
         <label htmlFor="fb-comment">{helpful ? "What worked well?" : "What was missing or unclear?"} (optional)</label>
-        <textarea id="fb-comment" name="comment" rows={3} maxLength={500} />
+        <p id="fb-hint">Leave out names, student IDs and grades. <Link href="/privacy#feedback">How feedback is used</Link></p>
+        <textarea id="fb-comment" aria-describedby="fb-hint" name="comment" rows={3} maxLength={500} />
         <button className="btn" type="submit" disabled={busy}>Send feedback</button>
       </form>
     );
