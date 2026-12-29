@@ -1,0 +1,91 @@
+.page {
+  --paper: #fcfafd;
+  --ink: #271b37;
+  --muted: #665b73;
+  --accent: #603090;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 1rem/1.65 var(--font-ui), sans-serif;
+  text-align: center;
+}
+
+:global([data-docs-theme="dark"]) .page {
+  --paper: #181420;
+  --ink: #f7f2fb;
+  --muted: #c2b6d0;
+  --accent: #cda6ff;
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  gap: .04em;
+  font: 650 min(40vw, 32svh, 17rem)/1 var(--font-body), Georgia, serif;
+  color: var(--accent);
+  margin-bottom: .12em;
+}
+
+.window {
+  display: grid;
+  place-items: center;
+  width: .81em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(120deg, #28164f, #7240aa);
+}
+
+.owl {
+  width: 145%;
+  max-width: none;
+  height: 100%;
+}
+
+.page h1 {
+  font: 550 clamp(2rem, 5vw, 3.5rem)/1.15 var(--font-body), Georgia, serif;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.page p {
+  max-width: 40ch;
+  margin: 14px 0 28px;
+  text-wrap: balance;
+  color: var(--muted);
+}
+
+.page nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.page a {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  color: var(--accent);
+  font-weight: 750;
+  font-size: .95rem;
+}
+
+.page a:first-child {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.page a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.page a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 420px) {
+  .page nav { flex-direction: column; width: min(100%, 18rem); }
+}
